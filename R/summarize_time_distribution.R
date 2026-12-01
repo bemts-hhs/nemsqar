@@ -36,6 +36,8 @@
 #'   - `n_obs`: Total number of observations.
 #'   - `n_time_complete`: Number of non-missing documentation times.
 #'   - `n_time_miss`: Number of missing documentation times.
+#'   - `prop_time_miss`: Proportion of observations with missing
+#'     documentation times.
 #'   - `min`: Minimum documentation time.
 #'   - `q10`: 10th percentile of documentation time.
 #'   - `q25`: 25th percentile of documentation time.
@@ -43,13 +45,25 @@
 #'   - `q75`: 75th percentile of documentation time.
 #'   - `q90`: 90th percentile of documentation time.
 #'   - `max`: Maximum documentation time.
-#'   - `IQR`: Interquartile range (`q75 - q25`), a robust measure of
+#'   - `iqr`: Interquartile range (`q75 - q25`), a robust measure of
 #'     variability describing the spread of the middle 50% of observations.
-#'   - `mad`: Median absolute deviation, a robust measure of variability around
-#'     the median that is less sensitive to extreme values than the standard
-#'     deviation.
 #'   - `mean`: Mean documentation time.
+#'   - `mad`: Median absolute deviation, a robust measure of variability around
+#'     the median that is less influenced by extreme observations than the
+#'     standard deviation.
 #'   - `sd`: Standard deviation of documentation times.
+#'   - `lower_outlier_fence`: Lower Tukey outlier threshold calculated as
+#'     `q25 - (1.5 * iqr)`.
+#'   - `upper_outlier_fence`: Upper Tukey outlier threshold calculated as
+#'     `q75 + (1.5 * iqr)`.
+#'   - `n_lower_outliers`: Number of observations below the lower
+#'     outlier fence.
+#'   - `n_upper_outliers`: Number of observations above the upper
+#'     outlier fence.
+#'   - `n_outliers`: Total number of observations outside the Tukey
+#'     outlier fences.
+#'   - `prop_outliers`: Proportion of complete observations identified as
+#'     outliers using the Tukey fence method.
 #'
 #' @author Nicolas Foss, Ed.D., MS
 #'
@@ -78,37 +92,52 @@ summarize_time_distribution <- function(
       pop = population_name,
       min = min({{ documentation_time_hours }}, na.rm = TRUE),
       q10 = stats::quantile(
-        {{ documentation_time_hours }},
+        x = {{ documentation_time_hours }},
         probs = 0.10,
         na.rm = TRUE
       ),
       q25 = stats::quantile(
-        {{ documentation_time_hours }},
+        x = {{ documentation_time_hours }},
         probs = 0.25,
         na.rm = TRUE
       ),
       median = stats::median(
-        {{ documentation_time_hours }},
+        x = {{ documentation_time_hours }},
         na.rm = TRUE
       ),
       q75 = stats::quantile(
-        {{ documentation_time_hours }},
+        x = {{ documentation_time_hours }},
         probs = 0.75,
         na.rm = TRUE
       ),
       q90 = stats::quantile(
-        {{ documentation_time_hours }},
+        x = {{ documentation_time_hours }},
         probs = 0.90,
         na.rm = TRUE
       ),
       max = max({{ documentation_time_hours }}, na.rm = TRUE),
-      iqr = stats::IQR({{ documentation_time_hours }}, na.rm = TRUE),
-      mad = stats::mad({{ documentation_time_hours }}, na.rm = TRUE),
+      iqr = stats::IQR(x = {{ documentation_time_hours }}, na.rm = TRUE),
+      mad = stats::mad(x = {{ documentation_time_hours }}, na.rm = TRUE),
       mean = mean({{ documentation_time_hours }}, na.rm = TRUE),
-      sd = stats::sd({{ documentation_time_hours }}, na.rm = TRUE),
+      sd = stats::sd(x = {{ documentation_time_hours }}, na.rm = TRUE),
       n_time_complete = sum(!is.na({{ documentation_time_hours }})),
       n_time_miss = sum(is.na({{ documentation_time_hours }})),
-      n_obs = dplyr::n()
+      prop_time_miss = n_time_miss / dplyr::n(),
+      n_obs = dplyr::n(),
+      lower_outlier_fence = q25 - (1.5 * iqr),
+      upper_outlier_fence = q75 + (1.5 * iqr),
+      n_lower_outliers = sum(
+        {{ documentation_time_hours }} < lower_outlier_fence,
+        na.rm = TRUE
+      ),
+      n_upper_outliers = sum(
+        {{ documentation_time_hours }} > upper_outlier_fence,
+        na.rm = TRUE
+      ),
+      n_outliers = n_lower_outliers +
+        n_upper_outliers,
+      prop_outliers = n_outliers /
+        n_time_complete
     )
 
   ## days
@@ -119,21 +148,21 @@ summarize_time_distribution <- function(
       pop = population_name,
       min = min({{ documentation_time_days }}, na.rm = TRUE),
       q10 = stats::quantile(
-        {{ documentation_time_days }},
+        x = {{ documentation_time_days }},
         probs = 0.10,
         na.rm = TRUE
       ),
       q25 = stats::quantile(
-        {{ documentation_time_days }},
+        x = {{ documentation_time_days }},
         probs = 0.25,
         na.rm = TRUE
       ),
       median = stats::median(
-        {{ documentation_time_days }},
+        x = {{ documentation_time_days }},
         na.rm = TRUE
       ),
       q75 = stats::quantile(
-        {{ documentation_time_days }},
+        x = {{ documentation_time_days }},
         probs = 0.75,
         na.rm = TRUE
       ),
@@ -143,13 +172,28 @@ summarize_time_distribution <- function(
         na.rm = TRUE
       ),
       max = max({{ documentation_time_days }}, na.rm = TRUE),
-      iqr = stats::IQR({{ documentation_time_days }}, na.rm = TRUE),
-      mad = stats::mad({{ documentation_time_days }}, na.rm = TRUE),
+      iqr = stats::IQR(x = {{ documentation_time_days }}, na.rm = TRUE),
+      mad = stats::mad(x = {{ documentation_time_days }}, na.rm = TRUE),
       mean = mean({{ documentation_time_days }}, na.rm = TRUE),
-      sd = stats::sd({{ documentation_time_days }}, na.rm = TRUE),
+      sd = stats::sd(x = {{ documentation_time_days }}, na.rm = TRUE),
       n_time_complete = sum(!is.na({{ documentation_time_days }})),
       n_time_miss = sum(is.na({{ documentation_time_days }})),
-      n_obs = dplyr::n()
+      prop_time_miss = n_time_miss / dplyr::n(),
+      n_obs = dplyr::n(),
+      lower_outlier_fence = q25 - (1.5 * iqr),
+      upper_outlier_fence = q75 + (1.5 * iqr),
+      n_lower_outliers = sum(
+        {{ documentation_time_days }} < lower_outlier_fence,
+        na.rm = TRUE
+      ),
+      n_upper_outliers = sum(
+        {{ documentation_time_days }} > upper_outlier_fence,
+        na.rm = TRUE
+      ),
+      n_outliers = n_lower_outliers +
+        n_upper_outliers,
+      prop_outliers = n_outliers /
+        n_time_complete
     )
 
   ## union the hours and days analyses ----
@@ -168,37 +212,52 @@ summarize_time_distribution <- function(
         pop = population_name,
         min = min({{ documentation_time_hours }}, na.rm = TRUE),
         q10 = stats::quantile(
-          {{ documentation_time_hours }},
+          x = {{ documentation_time_hours }},
           probs = 0.10,
           na.rm = TRUE
         ),
         q25 = stats::quantile(
-          {{ documentation_time_hours }},
+          x = {{ documentation_time_hours }},
           probs = 0.25,
           na.rm = TRUE
         ),
         median = stats::median(
-          {{ documentation_time_hours }},
+          x = {{ documentation_time_hours }},
           na.rm = TRUE
         ),
         q75 = stats::quantile(
-          {{ documentation_time_hours }},
+          x = {{ documentation_time_hours }},
           probs = 0.75,
           na.rm = TRUE
         ),
         q90 = stats::quantile(
-          {{ documentation_time_hours }},
+          x = {{ documentation_time_hours }},
           probs = 0.90,
           na.rm = TRUE
         ),
         max = max({{ documentation_time_hours }}, na.rm = TRUE),
-        iqr = stats::IQR({{ documentation_time_hours }}, na.rm = TRUE),
-        mad = stats::mad({{ documentation_time_hours }}, na.rm = TRUE),
+        iqr = stats::IQR(x = {{ documentation_time_hours }}, na.rm = TRUE),
+        mad = stats::mad(x = {{ documentation_time_hours }}, na.rm = TRUE),
         mean = mean({{ documentation_time_hours }}, na.rm = TRUE),
-        sd = stats::sd({{ documentation_time_hours }}, na.rm = TRUE),
+        sd = stats::sd(x = {{ documentation_time_hours }}, na.rm = TRUE),
         n_time_complete = sum(!is.na({{ documentation_time_hours }})),
         n_time_miss = sum(is.na({{ documentation_time_hours }})),
+        prop_time_miss = n_time_miss / dplyr::n(),
         n_obs = dplyr::n(),
+        lower_outlier_fence = q25 - (1.5 * iqr),
+        upper_outlier_fence = q75 + (1.5 * iqr),
+        n_lower_outliers = sum(
+          {{ documentation_time_hours }} < lower_outlier_fence,
+          na.rm = TRUE
+        ),
+        n_upper_outliers = sum(
+          {{ documentation_time_hours }} > upper_outlier_fence,
+          na.rm = TRUE
+        ),
+        n_outliers = n_lower_outliers +
+          n_upper_outliers,
+        prop_outliers = n_outliers /
+          n_time_complete,
         .by = dplyr::all_of(group_vars)
       )
 
@@ -210,37 +269,49 @@ summarize_time_distribution <- function(
         pop = population_name,
         min = min({{ documentation_time_days }}, na.rm = TRUE),
         q10 = stats::quantile(
-          {{ documentation_time_days }},
+          x = {{ documentation_time_days }},
           probs = 0.10,
           na.rm = TRUE
         ),
         q25 = stats::quantile(
-          {{ documentation_time_days }},
+          x = {{ documentation_time_days }},
           probs = 0.25,
           na.rm = TRUE
         ),
-        median = stats::median(
-          {{ documentation_time_days }},
-          na.rm = TRUE
-        ),
+        median = stats::median(x = {{ documentation_time_days }}, na.rm = TRUE),
         q75 = stats::quantile(
-          {{ documentation_time_days }},
+          x = {{ documentation_time_days }},
           probs = 0.75,
           na.rm = TRUE
         ),
         q90 = stats::quantile(
-          {{ documentation_time_days }},
+          x = {{ documentation_time_days }},
           probs = 0.90,
           na.rm = TRUE
         ),
         max = max({{ documentation_time_days }}, na.rm = TRUE),
-        iqr = stats::IQR({{ documentation_time_days }}, na.rm = TRUE),
-        mad = stats::mad({{ documentation_time_days }}, na.rm = TRUE),
+        iqr = stats::IQR(x = {{ documentation_time_days }}, na.rm = TRUE),
+        mad = stats::mad(x = {{ documentation_time_days }}, na.rm = TRUE),
         mean = mean({{ documentation_time_days }}, na.rm = TRUE),
-        sd = stats::sd({{ documentation_time_days }}, na.rm = TRUE),
+        sd = stats::sd(x = {{ documentation_time_days }}, na.rm = TRUE),
         n_time_complete = sum(!is.na({{ documentation_time_days }})),
         n_time_miss = sum(is.na({{ documentation_time_days }})),
+        prop_time_miss = n_time_miss / dplyr::n(),
         n_obs = dplyr::n(),
+        lower_outlier_fence = q25 - (1.5 * iqr),
+        upper_outlier_fence = q75 + (1.5 * iqr),
+        n_lower_outliers = sum(
+          {{ documentation_time_days }} < lower_outlier_fence,
+          na.rm = TRUE
+        ),
+        n_upper_outliers = sum(
+          {{ documentation_time_days }} > upper_outlier_fence,
+          na.rm = TRUE
+        ),
+        n_outliers = n_lower_outliers +
+          n_upper_outliers,
+        prop_outliers = n_outliers /
+          n_time_complete,
         .by = dplyr::all_of(group_vars)
       )
 
