@@ -45,7 +45,7 @@ testthat::test_that("ttr_01_population rejects invalid argument combinations", {
       evitals_26_col = character(),
       transport_disposition_col = character()
     ),
-    "Please ensure you pass an unquoted column to each of the"
+    "patient_scene_table.+must be of class \\(data.frame, tbl, tbl_df\\)"
   )
 })
 

@@ -142,9 +142,9 @@ testthat::test_that("safety_04_population fails with unknown columns", {
       einjury_03_col = einjury_03,
       edisposition_14_col = edisposition_14,
       transport_disposition_col = edisposition_30,
-      eprocedures_03_col = eprocedures_03
+      eprocedures_03_col = "dummy"
     ),
-    "One or more of"
+    "Can't select columns that don't exist"
   )
 })
 

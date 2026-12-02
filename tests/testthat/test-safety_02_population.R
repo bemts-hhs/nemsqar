@@ -70,6 +70,8 @@ testthat::test_that("safety_02_population validates date column formats", {
     safety_02_population(
       df,
       erecord_01_col = erecord_01,
+      incident_date_col = incident_date,
+      patient_DOB_col = patient_DOB_col,
       epatient_15_col = epatient_15,
       epatient_16_col = epatient_16,
       eresponse_05_col = eresponse_05,
@@ -117,12 +119,11 @@ testthat::test_that("safety_02_population fails with unknown columns", {
       eresponse_05_col = eresponse_05,
       edisposition_18_col = edisposition_18,
       edisposition_28_col = edisposition_28,
-      transport_disposition_col = edisposition_30
+      transport_disposition_col = "dummy"
     ),
-    "One or more of"
+    "Can't select columns that don't exist"
   )
 })
-
 
 testthat::test_that("safety_02_population correctly classifies patient age", {
   df <- tibble::tibble(
