@@ -200,8 +200,6 @@ trauma_04 <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(esituation_02_col),

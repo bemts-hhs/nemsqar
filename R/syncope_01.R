@@ -91,6 +91,58 @@ syncope_01 <- function(
 
   # Ensure that not all table arguments AND the df argument are fulfilled ----
   # User must pass either `df` or all table arguments, but not both
+
+  if (
+    any(
+      !is.null(patient_scene_table),
+      !is.null(vitals_table),
+      !is.null(situation_table),
+      !is.null(response_table)
+    ) &&
+      !is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn syncope_01} requires either a {.cls data.frame} or {.cls tibble} passed to the {.var df} argument, or all table arguments to be fulfilled. Please choose one approach."
+    )
+  }
+
+  # Ensure that df or all table arguments are fulfilled ----
+
+  if (
+    all(
+      is.null(patient_scene_table),
+      is.null(vitals_table),
+      is.null(situation_table),
+      is.null(response_table)
+    ) &&
+      is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn syncope_01} requires either a {.cls data.frame} or {.cls tibble} passed to the {.var df} argument, or all table arguments to be fulfilled. Please choose one approach."
+    )
+  }
+
+  # Ensure all *_col arguments are fulfilled ----
+
+  if (
+    any(
+      missing(erecord_01_col),
+      missing(epatient_15_col),
+      missing(epatient_16_col),
+      missing(eresponse_05_col),
+      missing(esituation_09_col),
+      missing(esituation_10_col),
+      missing(esituation_11_col),
+      missing(esituation_12_col),
+      missing(evitals_04_col)
+    )
+  ) {
+    cli::cli_abort(
+      "One or more of the *_col arguments is missing. Please ensure you pass an unquoted column to each of the *_col arguments to run {.fn syncope_01}."
+    )
+  }
+
+  # User must pass either `df` or all table arguments, but not both
   if (
     any(
       !is.null(patient_scene_table),

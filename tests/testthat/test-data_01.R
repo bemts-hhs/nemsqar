@@ -269,3 +269,40 @@ testthat::test_that("errors when no data source supplied", {
     )
   )
 })
+
+testthat::test_that("stratified counts include confidence intervals when requested", {
+  results <- suppressWarnings(
+    nemsqar::data_01(
+      df = test_data_01,
+      erecord_01_col = erecord_01,
+      incident_date_col = incident_date,
+      patient_DOB_col = patient_dob,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      patient_care_col = patient_disposition,
+      validity_score_col = incident_validity_score,
+      group_vars = "vendor",
+      confidence_interval = TRUE
+    )
+  )
+
+  testthat::expect_true(
+    "stratified" %in%
+      names(results$counts)
+  )
+
+  testthat::expect_true(
+    all(
+      c(
+        "lower_ci",
+        "upper_ci"
+      ) %in%
+        names(results$counts$stratified)
+    )
+  )
+
+  testthat::expect_true(
+    "vendor" %in%
+      names(results$counts$stratified)
+  )
+})

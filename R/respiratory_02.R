@@ -121,8 +121,6 @@ respiratory_02 <- function(
   # ensure all *_col arguments are fulfilled ----
   if (
     any(
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(eresponse_05_col),

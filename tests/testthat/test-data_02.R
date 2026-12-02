@@ -304,3 +304,45 @@ testthat::test_that("table workflow produces results", {
     c("distribution", "counts")
   )
 })
+
+testthat::test_that("stratified counts include confidence intervals when requested", {
+  strat_data <- test_data_02
+
+  strat_data$vendor <- c(
+    "A",
+    "A",
+    "B",
+    "B"
+  )
+
+  results <- suppressWarnings(
+    data_02(
+      df = strat_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = incident_date,
+      patient_DOB_col = patient_dob,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      patient_care_col = patient_disposition,
+      time_available_to_document_col = unit_back_in_service,
+      time_documentation_occurred_col = incident_created,
+      group_vars = "vendor",
+      confidence_interval = TRUE
+    )
+  )
+
+  testthat::expect_true(
+    "stratified" %in%
+      names(results$counts)
+  )
+
+  testthat::expect_true(
+    all(
+      c(
+        "lower_ci",
+        "upper_ci"
+      ) %in%
+        names(results$counts$stratified)
+    )
+  )
+})
