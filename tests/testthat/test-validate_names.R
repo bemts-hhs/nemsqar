@@ -90,11 +90,11 @@ testthat::test_that("validate_names() checks NA logic when na_ok=FALSE", {
     df
   }
 
-  df <- data.frame(a = 1)
+  df <- data.frame(a = c(1, NA))
 
   testthat::expect_error(
-    test_fun(df, groups = c(NA, "a")),
-    regexp = "contains invalid column names such as"
+    test_fun(df, groups = "a"),
+    regexp = "must not be a missing value"
   )
 })
 

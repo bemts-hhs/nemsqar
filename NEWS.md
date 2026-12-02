@@ -65,6 +65,17 @@
 - Added clarification to each `*_population()` function about how adult and
   pediatric populations are identified within each function.
 
+## Testing
+
+- Expanded test coverage for `validate_names()` to verify handling of
+  missing values in input data when `na_ok = FALSE`.
+
+- Expanded test coverage for `airway_18_population()` to verify:
+  - early return behavior when `eprocedures_03_col` is entirely missing,
+  - datetime validation when airway-related fields are omitted, and
+  - patient age calculation using `epatient_15` and `epatient_16` when
+    incident date and date of birth fields are not supplied.
+
 ## Bug fixes
 
 - `stroke_01_population()` incorrectly applied exclusion criteria for cases

@@ -845,3 +845,277 @@ testthat::test_that("denominator data is correctly extracted", {
   testthat::expect_equal(nrow(filters), 12)
   testthat::expect_true(!is.logical(result$missingness))
 })
+
+test_that("airway_18_population returns empty tibble when eprocedures_03 is entirely missing", {
+  # Patient table
+  patient_table <- tibble::tibble(
+    erecord_01 = "R1",
+    incident_date = as.Date("2025-01-01"),
+    patient_dob = as.Date("2000-01-01"),
+    epatient_15 = 25,
+    epatient_16 = "Years"
+  )
+
+  # Response table
+  response_table <- tibble::tibble(
+    erecord_01 = "R1",
+    eresponse_05 = 2205001
+  )
+
+  # Vitals table
+  vitals_table <- tibble::tibble(
+    erecord_01 = "R1",
+    evitals_01 = lubridate::as_datetime("2025-01-01 12:00:00"),
+    evitals_16 = 35
+  )
+
+  # Airway table
+  airway_table <- tibble::tibble(
+    erecord_01 = "R1",
+    eairway_02 = lubridate::as_datetime("2025-01-01 12:05:00"),
+    eairway_04 = 4004019
+  )
+
+  # Procedures table with completely missing eprocedures_03
+  procedures_table <- tibble::tibble(
+    erecord_01 = "R1",
+    eprocedures_01 = lubridate::as_datetime(
+      "2025-01-01 12:00:00"
+    ),
+    eprocedures_02 = "No",
+    eprocedures_03 = NA_real_,
+    eprocedures_06 = 9923003
+  )
+
+  expect_warning(
+    result <- airway_18_population(
+      df = NULL,
+      patient_scene_table = patient_table,
+      procedures_table = procedures_table,
+      vitals_table = vitals_table,
+      response_table = response_table,
+      airway_table = airway_table,
+      erecord_01_col = erecord_01,
+      incident_date_col = incident_date,
+      patient_DOB_col = patient_dob,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      eprocedures_01_col = eprocedures_01,
+      eprocedures_02_col = eprocedures_02,
+      eprocedures_03_col = eprocedures_03,
+      eprocedures_06_col = eprocedures_06,
+      evitals_01_col = evitals_01,
+      evitals_16_col = evitals_16,
+      eairway_02_col = eairway_02,
+      eairway_04_col = eairway_04
+    ),
+    "eprocedures_03_col is entirely missing"
+  )
+
+  expect_s3_class(result, "tbl_df")
+  expect_equal(nrow(result), 0)
+})
+
+test_that("airway_18_population returns empty tibble when eprocedures_03 is entirely missing in df", {
+  # Create test dataframe
+  test_data <- tibble::tibble(
+    erecord_01 = "R1",
+    incident_date = as.Date("2025-01-01"),
+    patient_dob = as.Date("2000-01-01"),
+    epatient_15 = 25,
+    epatient_16 = "Years",
+    eresponse_05 = 2205001,
+    eprocedures_01 = lubridate::as_datetime(
+      "2025-01-01 12:00:00"
+    ),
+    eprocedures_02 = "No",
+    eprocedures_03 = NA_real_,
+    eprocedures_06 = 9923003,
+    evitals_01 = lubridate::as_datetime(
+      "2025-01-01 12:05:00"
+    ),
+    evitals_16 = 35,
+    eairway_02 = lubridate::as_datetime(
+      "2025-01-01 12:06:00"
+    ),
+    eairway_04 = 4004019
+  )
+
+  expect_warning(
+    result <- airway_18_population(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = incident_date,
+      patient_DOB_col = patient_dob,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      eprocedures_01_col = eprocedures_01,
+      eprocedures_02_col = eprocedures_02,
+      eprocedures_03_col = eprocedures_03,
+      eprocedures_06_col = eprocedures_06,
+      evitals_01_col = evitals_01,
+      evitals_16_col = evitals_16,
+      eairway_02_col = eairway_02,
+      eairway_04_col = eairway_04
+    ),
+    "eprocedures_03_col is entirely missing"
+  )
+
+  expect_s3_class(result, "tbl_df")
+  expect_equal(nrow(result), 0)
+})
+
+test_that(
+  "airway_18_population validates procedure datetime when airway fields are NULL",
+  {
+
+    patient_table <- tibble::tibble(
+      erecord_01 = "R1",
+      incident_date = as.Date("2025-01-01"),
+      patient_dob = as.Date("2000-01-01"),
+      epatient_15 = 25,
+      epatient_16 = "Years"
+    )
+
+    response_table <- tibble::tibble(
+      erecord_01 = "R1",
+      eresponse_05 = 2205001
+    )
+
+    vitals_table <- tibble::tibble(
+      erecord_01 = "R1",
+      evitals_01 = lubridate::as_datetime(
+        "2025-01-01 12:00:00"
+      ),
+      evitals_16 = 35
+    )
+
+    procedures_table <- tibble::tibble(
+      erecord_01 = "R1",
+
+      # intentionally wrong class
+      eprocedures_01 = "2025-01-01 12:00:00",
+
+      eprocedures_02 = "No",
+      eprocedures_03 = 16883004,
+      eprocedures_06 = 9923003
+    )
+
+    expect_error(
+      airway_18_population(
+        df = NULL,
+        patient_scene_table = patient_table,
+        procedures_table = procedures_table,
+        vitals_table = vitals_table,
+        response_table = response_table,
+        airway_table = NULL,
+        erecord_01_col = erecord_01,
+        incident_date_col = incident_date,
+        patient_DOB_col = patient_dob,
+        epatient_15_col = epatient_15,
+        epatient_16_col = epatient_16,
+        eresponse_05_col = eresponse_05,
+        eprocedures_01_col = eprocedures_01,
+        eprocedures_02_col = eprocedures_02,
+        eprocedures_03_col = eprocedures_03,
+        eprocedures_06_col = eprocedures_06,
+        eairway_02_col = NULL,
+        eairway_04_col = NULL,
+        evitals_01_col = evitals_01,
+        evitals_16_col = evitals_16
+      ),
+      "eprocedures_01_col"
+    )
+
+  }
+)
+
+test_that(
+  "airway_18_population calculates age from epatient fields when DOB and incident date are NULL",
+  {
+
+    patient_table <- tibble::tibble(
+      erecord_01 = c("R1", "R2"),
+      epatient_15 = c(24, 24),
+      epatient_16 = c("Years", "Months")
+    )
+
+    response_table <- tibble::tibble(
+      erecord_01 = c("R1", "R2"),
+      eresponse_05 = 2205001
+    )
+
+    vitals_table <- tibble::tibble(
+      erecord_01 = c("R1", "R2"),
+      evitals_01 = lubridate::as_datetime(
+        c(
+          "2025-01-01 12:05:00",
+          "2025-01-01 12:05:00"
+        )
+      ),
+      evitals_16 = c(35, 35)
+    )
+
+    procedures_table <- tibble::tibble(
+      erecord_01 = c("R1", "R2"),
+      eprocedures_01 = lubridate::as_datetime(
+        c(
+          "2025-01-01 12:00:00",
+          "2025-01-01 12:00:00"
+        )
+      ),
+      eprocedures_02 = c("No", "No"),
+      eprocedures_03 = c(16883004, 16883004),
+      eprocedures_06 = c(9923003, 9923003)
+    )
+
+    result <- airway_18_population(
+      df = NULL,
+      patient_scene_table = patient_table,
+      procedures_table = procedures_table,
+      vitals_table = vitals_table,
+      response_table = response_table,
+      airway_table = NULL,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      eprocedures_01_col = eprocedures_01,
+      eprocedures_02_col = eprocedures_02,
+      eprocedures_03_col = eprocedures_03,
+      eprocedures_06_col = eprocedures_06,
+      eairway_02_col = NULL,
+      eairway_04_col = NULL,
+      evitals_01_col = evitals_01,
+      evitals_16_col = evitals_16
+    )
+
+    expect_true(
+      "patient_age_in_years" %in%
+        names(result$computing_population)
+    )
+
+    expect_true(
+      any(
+        abs(
+          result$computing_population$patient_age_in_years - 24
+        ) < 0.001,
+        na.rm = TRUE
+      )
+    )
+
+    expect_true(
+      any(
+        abs(
+          result$computing_population$patient_age_in_years - 2
+        ) < 0.001,
+        na.rm = TRUE
+      )
+    )
+
+  }
+)
