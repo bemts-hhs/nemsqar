@@ -79,9 +79,8 @@
 #' )
 #'
 #' # Run the Data-01 validity score analysis
-#' test_data |>
 #' data_01(
-#'   df = _,
+#'   df = test_data,
 #'   erecord_01_col = erecord_01,
 #'   incident_date_col = incident_date,
 #'   patient_DOB_col = patient_dob,
