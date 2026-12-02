@@ -76,7 +76,18 @@
   - patient age calculation using `epatient_15` and `epatient_16` when
     incident date and date of birth fields are not supplied.
 
+- Added tests for stratified confidence interval calculations and Safety-02
+  validation logic.
+
 ## Bug fixes
+
+- Population functions no longer require `incident_date_col` and
+  `patient_DOB_col` to be explicitly supplied. These arguments remain optional.
+
+- Added input validation across metric wrapper functions to improve detection of
+  invalid workflows, including cases where users provide both `df` and table
+  inputs, omit data sources entirely, or fail to supply required column
+  arguments.
 
 - `stroke_01_population()` incorrectly applied exclusion criteria for cases
   where GCS <= 9 or AVPU = "Unresponsive" patient records need to be excluded.
