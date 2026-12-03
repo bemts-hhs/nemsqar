@@ -154,6 +154,10 @@ predefined documentation time bands.
 Results are generated for all patients, adult patients, and pediatric
 patients. Optional subgroup analyses may be performed using variables
 supplied through \code{group_vars}.
+
+Data-02 is not an official NEMSQA measure. It was developed to support EMS
+registry data quality assessment and quality improvement initiatives related
+to EMS documenation timeliness.
 }
 \examples{
 

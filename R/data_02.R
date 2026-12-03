@@ -14,6 +14,10 @@
 #' patients. Optional subgroup analyses may be performed using variables
 #' supplied through `group_vars`.
 #'
+#' Data-02 is not an official NEMSQA measure. It was developed to support EMS
+#' registry data quality assessment and quality improvement initiatives related
+#' to EMS documenation timeliness.
+#'
 #' @inheritParams data_01_population
 #' @inheritParams data_02_population
 #' @inheritParams airway_01

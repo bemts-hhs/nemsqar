@@ -122,6 +122,10 @@ refusal, death, or treatment dispositions indicating patient contact.
 
 When incident and date-of-birth variables are supplied, both reported and
 calculated ages are utilized to derive adult and pediatric populations.
+
+Data-02 is not an official NEMSQA measure. It was developed to support EMS
+registry data quality assessment and quality improvement initiatives related
+to EMS documenation timeliness.
 }
 \details{
 Adult and pediatric populations are determined using NEMSIS patient age
