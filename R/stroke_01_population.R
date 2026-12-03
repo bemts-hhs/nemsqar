@@ -24,6 +24,13 @@
 #' * a tibble for the total dataset with computations
 #' * a tibble with a summary of missingness for each column in each table
 #'
+#' @details
+#'
+#' Adult and pediatric populations are determined using NEMSIS patient age
+#' fields. When both `incident_date_col` and `patient_DOB_col` are supplied,
+#' calculated age is used in conjunction with reported age variables to improve
+#' population classification.
+#'
 #' @examples
 #'
 #' # create tables to test correct functioning
@@ -77,6 +84,10 @@
 #'                               situation_table = situation_table,
 #'                               vitals_table = vitals_table,
 #'                               erecord_01_col = erecord_01,
+#'                               incident_date_col = incident_date,
+#'                               patient_DOB_col = patient_dob,
+#'                               epatient_15_col = epatient_15,
+#'                               epatient_16_col = epatient_16,
 #'                               eresponse_05_col = eresponse_05,
 #'                               esituation_11_col = esituation_11,
 #'                               esituation_12_col = esituation_12,
@@ -100,6 +111,10 @@ stroke_01_population <- function(
   situation_table = NULL,
   vitals_table = NULL,
   erecord_01_col,
+  incident_date_col = NULL,
+  patient_DOB_col = NULL,
+  epatient_15_col,
+  epatient_16_col,
   eresponse_05_col,
   esituation_11_col,
   esituation_12_col,
@@ -146,6 +161,8 @@ stroke_01_population <- function(
   if (
     any(
       missing(erecord_01_col),
+      missing(epatient_15_col),
+      missing(epatient_16_col),
       missing(eresponse_05_col),
       missing(esituation_11_col),
       missing(esituation_12_col),
@@ -160,9 +177,24 @@ stroke_01_population <- function(
     )
   }
 
+  # Preserve the user's existing cli progress bar style ----
+  # Many *_population() functions temporarily modify the global
+  # `cli.progress_bar_style` option to display custom progress bars.
+  # Store the current value so it can be restored when the function exits,
+  # regardless of whether execution completes successfully or errors.
+  old_pb_style <- getOption("cli.progress_bar_style")
+
+  # Restore the user's original progress bar style on function exit ----
+  # This prevents package functions from permanently modifying global
+  # session options and avoids unintended side effects elsewhere in R.
+  on.exit(
+    options(cli.progress_bar_style = old_pb_style),
+    add = TRUE
+  )
+
   # options for the progress bar ----
   # a green dot for progress
-  # a white line for note done yet
+  # a white line for tasks not yet complete
   options(cli.progress_bar_style = "dot")
 
   options(
@@ -175,7 +207,7 @@ stroke_01_population <- function(
   # initiate the progress bar process ----
   progress_bar_population <- cli::cli_progress_bar(
     "Running `stroke_01_population()`",
-    total = 11,
+    total = 13,
     type = "tasks",
     clear = FALSE,
     format = "{cli::pb_name} [Working on {cli::pb_current} of {cli::pb_total} tasks] {cli::pb_bar} | {cli::col_blue('Progress')}: {cli::pb_percent} | {cli::col_blue('Runtime')}: [{cli::pb_elapsed}]"
@@ -198,11 +230,12 @@ stroke_01_population <- function(
       input = df,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       logic = "or",
-      type = "error"
+      type = "error",
+      calls = 2
     )
 
     # make tables from df ----
-    # patient
+    # patient ----
     patient_scene_table <- df |>
       dplyr::select(
         -{{ esituation_11_col }},
@@ -256,32 +289,36 @@ stroke_01_population <- function(
       input = patient_scene_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = response_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = situation_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = vitals_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     # get distinct tables when passed to table arguments ----
-    # patient
+    # patient ----
     patient_scene_table <- patient_scene_table |>
       dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE)
 
@@ -311,6 +348,40 @@ stroke_01_population <- function(
       dplyr::distinct()
   }
 
+  # Validate date columns if provided ----
+  if (
+    all(
+      !rlang::quo_is_null(rlang::enquo(incident_date_col)),
+      !rlang::quo_is_null(rlang::enquo(patient_DOB_col))
+    )
+  ) {
+    # Use quasiquotation on the date variables to check format ----
+    incident_date <- rlang::enquo(incident_date_col)
+    patient_dob <- rlang::enquo(patient_DOB_col)
+
+    # Convert quosures to names and check the column classes ----
+    incident_date_name <- rlang::as_name(incident_date)
+    patient_dob_name <- rlang::as_name(patient_dob)
+
+    validate_class(
+      input = patient_scene_table[[incident_date_name]],
+      class_type = c("date", "date-time"),
+      logic = "or",
+      type = "error",
+      var_name = "incident_date_col",
+      calls = 2
+    )
+
+    validate_class(
+      input = patient_scene_table[[patient_dob_name]],
+      class_type = c("date", "date-time"),
+      logic = "or",
+      type = "error",
+      var_name = "patient_DOB_col",
+      calls = 2
+    )
+  }
+
   ###___________________________________________________________________________
   # Estimate missingness in each table for included columns in the measure ----
   ###___________________________________________________________________________
@@ -323,12 +394,6 @@ stroke_01_population <- function(
     vitals_table
   )
 
-  ###_____________________________________________________________________________
-  # fact table ----
-  # the user should ensure that variables beyond those supplied for calculations
-  # are distinct (i.e. one value or cell per patient)
-  ###_____________________________________________________________________________
-
   # progress update, these will be repeated throughout the script ----
   cli::cli_progress_update(
     set = 1,
@@ -336,8 +401,84 @@ stroke_01_population <- function(
     force = TRUE
   )
 
-  final_data <- patient_scene_table |>
-    dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE)
+  ###_____________________________________________________________________________
+  # fact table ----
+  # the user should ensure that variables beyond those supplied for calculations
+  # are distinct (i.e. one value or cell per patient)
+  ###_____________________________________________________________________________
+
+  if (
+    all(
+      !rlang::quo_is_null(rlang::enquo(incident_date_col)),
+      !rlang::quo_is_null(rlang::enquo(patient_DOB_col))
+    )
+  ) {
+    final_data <- patient_scene_table |>
+      dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE) |>
+      dplyr::mutate(
+        patient_age_in_years_col = as.numeric(difftime(
+          time1 = {{ incident_date_col }},
+          time2 = {{ patient_DOB_col }},
+          units = "days"
+        )) /
+          365,
+
+        # system age checks ----
+        system_age_adult = {{ epatient_15_col }} >= 18 &
+          grepl(
+            pattern = year_values,
+            x = {{ epatient_16_col }},
+            ignore.case = TRUE
+          ),
+        system_age_minor1 = {{ epatient_15_col }} < 18 &
+          grepl(
+            pattern = year_values,
+            x = {{ epatient_16_col }},
+            ignore.case = TRUE
+          ),
+        system_age_minor2 = !is.na({{ epatient_15_col }}) &
+          grepl(
+            pattern = minor_values,
+            x = {{ epatient_16_col }},
+            ignore.case = TRUE
+          ),
+        system_age_minor = system_age_minor1 | system_age_minor2,
+
+        # calculated age checks ----
+        calc_age_adult = patient_age_in_years_col >= 18,
+        calc_age_minor = patient_age_in_years_col < 18
+      )
+  } else if (
+    all(
+      is.null(incident_date_col),
+      is.null(patient_DOB_col)
+    )
+  ) {
+    final_data <- patient_scene_table |>
+      dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE) |>
+      dplyr::mutate(
+        # system age checks ----
+        system_age_adult = {{ epatient_15_col }} >= 18 &
+          grepl(
+            pattern = year_values,
+            x = {{ epatient_16_col }},
+            ignore.case = TRUE
+          ),
+        system_age_minor1 = {{ epatient_15_col }} < 18 &
+          grepl(
+            pattern = year_values,
+            x = {{ epatient_16_col }},
+            ignore.case = TRUE
+          ),
+        system_age_minor2 = !is.na({{ epatient_15_col }}) &
+          grepl(
+            pattern = minor_values,
+            x = {{ epatient_16_col }},
+            ignore.case = TRUE
+          ),
+        system_age_minor = system_age_minor1 | system_age_minor2
+      )
+  }
 
   ###_____________________________________________________________________________
   ### dimension tables ----
@@ -493,7 +634,7 @@ stroke_01_population <- function(
       CALL_911 = {{ erecord_01_col }} %in% call_911_data,
       GCS = {{ erecord_01_col }} %in% GCS_data,
       AVPU = {{ erecord_01_col }} %in% AVPU_data,
-      NOT_GCS_AVPU = !GCS | !AVPU,
+      NOT_GCS_AVPU = !(GCS | AVPU),
       STROKE_SCALE1 = {{ erecord_01_col }} %in% stroke_scale_data1,
       STROKE_SCALE2 = {{ erecord_01_col }} %in% stroke_scale_data2,
       STROKE_SCALE = STROKE_SCALE1 | STROKE_SCALE2
@@ -511,10 +652,58 @@ stroke_01_population <- function(
       NOT_GCS_AVPU
     )
 
-  # Initial population only ----
+  # progress update, these will be repeated throughout the script ----
+  cli::cli_progress_update(set = 10, id = progress_bar_population, force = TRUE)
 
+  # Adult and Pediatric Populations ----
+
+  if (
+    # use the system generated and calculated ages ----
+
+    all(
+      !rlang::quo_is_null(rlang::enquo(incident_date_col)),
+      !rlang::quo_is_null(rlang::enquo(patient_DOB_col))
+    )
+  ) {
+    # filter adult ----
+    adult_pop <- initial_population |>
+      dplyr::filter(system_age_adult | calc_age_adult)
+
+    cli::cli_progress_update(
+      set = 11,
+      id = progress_bar_population,
+      force = TRUE
+    )
+
+    # filter peds ----
+    peds_pop <- initial_population |>
+      dplyr::filter(system_age_minor | calc_age_minor)
+  } else if (
+    all(
+      is.null(incident_date_col),
+      is.null(patient_DOB_col)
+    )
+  ) {
+    # filter adult ----
+    adult_pop <- initial_population |>
+      dplyr::filter(system_age_adult)
+
+    cli::cli_progress_update(
+      set = 11,
+      id = progress_bar_population,
+      force = TRUE
+    )
+
+    # filter peds ----
+    peds_pop <- initial_population |>
+      dplyr::filter(system_age_minor)
+  }
+
+  # summarize ----
+
+  # progress update, these will be repeated throughout the script ----
   cli::cli_progress_update(
-    set = 10,
+    set = 12,
     id = progress_bar_population,
     force = TRUE
   )
@@ -524,9 +713,11 @@ stroke_01_population <- function(
     filter = c(
       "911 calls",
       "Stroke cases",
-      "GCUS <= 9",
+      "GCS <= 9",
       "AVPU = Unresponsive",
       "Non-Null Stroke Scale Score or Type",
+      "Adults denominator",
+      "Peds denominator",
       "Initial population",
       "Total dataset"
     ),
@@ -536,6 +727,8 @@ stroke_01_population <- function(
       sum(computing_population$GCS, na.rm = TRUE),
       sum(computing_population$AVPU, na.rm = TRUE),
       sum(computing_population$STROKE_SCALE, na.rm = TRUE),
+      nrow(adult_pop),
+      nrow(peds_pop),
       nrow(initial_population),
       nrow(computing_population)
     )
@@ -544,7 +737,7 @@ stroke_01_population <- function(
   # get the populations of interest ----
 
   cli::cli_progress_update(
-    set = 11,
+    set = 13,
     id = progress_bar_population,
     force = TRUE
   )
@@ -552,6 +745,8 @@ stroke_01_population <- function(
   # gather data into a list for multi-use output ----
   stroke.01.population <- list(
     filter_process = filter_counts,
+    adults = adult_pop,
+    peds = peds_pop,
     initial_population = initial_population,
     computing_population = computing_population,
     missingness = missings

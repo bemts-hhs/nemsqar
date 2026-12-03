@@ -13,7 +13,7 @@
 #' @inheritParams pediatrics_03b_population
 #' @inheritParams airway_01
 #'
-#' @return A data.frame summarizing results for two population groups (Peds)
+#' @return A data.frame summarizing results for one population group (Peds)
 #'   with the following columns:
 #' - `pop`: Population type (Peds).
 #' - `numerator`: Count of incidents meeting the measure.
@@ -112,8 +112,6 @@ pediatrics_03b <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(eresponse_05_col),

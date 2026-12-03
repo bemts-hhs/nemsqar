@@ -1,4 +1,19 @@
 utils::globalVariables(c(
+  "iqr",
+  "lower_outlier_fence",
+  "n_lower_outliers",
+  "n_outliers",
+  "n_time_complete",
+  "n_time_miss",
+  "n_upper_outliers",
+  "n_validity_complete",
+  "n_validity_miss",
+  "q25",
+  "q75",
+  "upper_outlier_fence",
+  "RECORD_COMPLETION_HOURS",
+  "RECORD_COMPLETION_DAYS",
+  "RECORD_COMPLETION_DAYS_LABEL",
   "data_source",
   "column",
   "n_missing",
@@ -225,5 +240,8 @@ utils::globalVariables(c(
   "sbp",
   "sp02",
   "vitals",
-  "numerator_sbp_age"
+  "numerator_sbp_age",
+  "results_validity_summarize",
+  "VALIDITY_SCORE_RANGE_FORMAT",
+  "validity_band_breaks"
 ))

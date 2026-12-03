@@ -13,7 +13,7 @@
 #' @inheritParams airway_01
 #' @inheritParams stroke_01_population
 #'
-#' @return A data.frame summarizing results for two population groups (All,
+#' @return A data.frame summarizing results for three population groups (All,
 #'   Adults and Peds) with the following columns:
 #' - `pop`: Population type (All, Adults, and Peds).
 #' - `numerator`: Count of incidents meeting the measure.
@@ -49,6 +49,8 @@
 #'     erecord_01_col = erecord_01,
 #'     incident_date_col = NULL,
 #'     patient_DOB_col = NULL,
+#'     epatient_15_col = epatient_15,
+#'     epatient_16_col = epatient_16,
 #'     eresponse_05_col = eresponse_05,
 #'     esituation_11_col = esituation_11,
 #'     esituation_12_col = esituation_12,
@@ -70,6 +72,10 @@ stroke_01 <- function(
   situation_table = NULL,
   vitals_table = NULL,
   erecord_01_col,
+  incident_date_col = NULL,
+  patient_DOB_col = NULL,
+  epatient_15_col,
+  epatient_16_col,
   eresponse_05_col,
   esituation_11_col,
   esituation_12_col,
@@ -87,6 +93,59 @@ stroke_01 <- function(
   method <- match.arg(method, choices = c("wilson", "clopper-pearson"))
 
   # Ensure that not all table arguments AND the df argument are fulfilled ----
+  # User must pass either `df` or all table arguments, but not both
+
+  if (
+    any(
+      !is.null(patient_scene_table),
+      !is.null(vitals_table),
+      !is.null(situation_table),
+      !is.null(response_table)
+    ) &&
+      !is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn stroke_01} requires either a {.cls data.frame} or {.cls tibble} passed to the {.var df} argument, or all table arguments to be fulfilled. Please choose one approach."
+    )
+  }
+
+  # Ensure that df or all table arguments are fulfilled ----
+
+  if (
+    all(
+      is.null(patient_scene_table),
+      is.null(vitals_table),
+      is.null(situation_table),
+      is.null(response_table)
+    ) &&
+      is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn stroke_01} requires either a {.cls data.frame} or {.cls tibble} passed to the {.var df} argument, or all table arguments to be fulfilled. Please choose one approach."
+    )
+  }
+
+  # Ensure all *_col arguments are fulfilled ----
+
+  if (
+    any(
+      missing(erecord_01_col),
+      missing(epatient_15_col),
+      missing(epatient_16_col),
+      missing(eresponse_05_col),
+      missing(esituation_11_col),
+      missing(esituation_12_col),
+      missing(evitals_23_col),
+      missing(evitals_26_col),
+      missing(evitals_29_col),
+      missing(evitals_30_col)
+    )
+  ) {
+    cli::cli_abort(
+      "One or more of the *_col arguments is missing. Please ensure you pass an unquoted column to each of the *_col arguments to run {.fn stroke_01}."
+    )
+  }
+
   # User must pass either `df` or all table arguments, but not both
 
   if (
@@ -114,6 +173,10 @@ stroke_01 <- function(
       situation_table = situation_table,
       vitals_table = vitals_table,
       erecord_01_col = {{ erecord_01_col }},
+      incident_date_col = {{ incident_date_col }},
+      patient_DOB_col = {{ patient_DOB_col }},
+      epatient_15_col = {{ epatient_15_col }},
+      epatient_16_col = {{ epatient_16_col }},
       eresponse_05_col = {{ eresponse_05_col }},
       esituation_11_col = {{ esituation_11_col }},
       esituation_12_col = {{ esituation_12_col }},
@@ -132,10 +195,10 @@ stroke_01 <- function(
     # summarize ----
     stroke.01 <- results_summarize(
       total_population = stroke_01_populations$initial_population,
-      adult_population = NULL,
-      peds_population = NULL,
+      adult_population = stroke_01_populations$adults,
+      peds_population = stroke_01_populations$peds,
       measure_name = "Stroke-01",
-      population_names = "all",
+      population_names = c("all", "adults", "peds"),
       numerator_col = STROKE_SCALE,
       confidence_interval = confidence_interval,
       method = method,
@@ -205,6 +268,10 @@ stroke_01 <- function(
     stroke_01_populations <- stroke_01_population(
       df = df,
       erecord_01_col = {{ erecord_01_col }},
+      incident_date_col = {{ incident_date_col }},
+      patient_DOB_col = {{ patient_DOB_col }},
+      epatient_15_col = {{ epatient_15_col }},
+      epatient_16_col = {{ epatient_16_col }},
       eresponse_05_col = {{ eresponse_05_col }},
       esituation_11_col = {{ esituation_11_col }},
       esituation_12_col = {{ esituation_12_col }},
@@ -223,10 +290,10 @@ stroke_01 <- function(
     # summarize ----
     stroke.01 <- results_summarize(
       total_population = stroke_01_populations$initial_population,
-      adult_population = NULL,
-      peds_population = NULL,
+      adult_population = stroke_01_populations$adults,
+      peds_population = stroke_01_populations$peds,
       measure_name = "Stroke-01",
-      population_names = "all",
+      population_names = c("all", "adults", "peds"),
       numerator_col = STROKE_SCALE,
       confidence_interval = confidence_interval,
       method = method,

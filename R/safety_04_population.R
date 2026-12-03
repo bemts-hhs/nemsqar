@@ -27,6 +27,13 @@
 #' * a tibble for the total dataset with computations
 #' * a tibble with a summary of missingness for each column in each table
 #'
+#' @details
+#'
+#' Pediatric populations are determined using NEMSIS patient age
+#' fields. When both `incident_date_col` and `patient_DOB_col` are supplied,
+#' calculated age is used in conjunction with reported age variables to improve
+#' population classification.
+#'
 #' @examples
 #'
 #' # create tables to test correct functioning
@@ -170,8 +177,6 @@ safety_04_population <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(eresponse_05_col),
@@ -187,9 +192,24 @@ safety_04_population <- function(
     )
   }
 
+  # Preserve the user's existing cli progress bar style ----
+  # Many *_population() functions temporarily modify the global
+  # `cli.progress_bar_style` option to display custom progress bars.
+  # Store the current value so it can be restored when the function exits,
+  # regardless of whether execution completes successfully or errors.
+  old_pb_style <- getOption("cli.progress_bar_style")
+
+  # Restore the user's original progress bar style on function exit ----
+  # This prevents package functions from permanently modifying global
+  # session options and avoids unintended side effects elsewhere in R.
+  on.exit(
+    options(cli.progress_bar_style = old_pb_style),
+    add = TRUE
+  )
+
   # options for the progress bar ----
   # a green dot for progress
-  # a white line for note done yet
+  # a white line for tasks not yet complete
   options(cli.progress_bar_style = "dot")
 
   options(
@@ -227,7 +247,8 @@ safety_04_population <- function(
       input = df,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       logic = "or",
-      type = "error"
+      type = "error",
+      calls = 2
     )
 
     # make tables from df ----
@@ -300,42 +321,48 @@ safety_04_population <- function(
       input = patient_scene_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = response_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = arrest_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = injury_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = procedures_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = disposition_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     # get distinct tables when passed to table arguments ----
@@ -405,7 +432,8 @@ safety_04_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "incident_date_col"
+      var_name = "incident_date_col",
+      calls = 2
     )
 
     validate_class(
@@ -413,7 +441,8 @@ safety_04_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "patient_DOB_col"
+      var_name = "patient_DOB_col",
+      calls = 2
     )
   }
 
@@ -460,7 +489,7 @@ safety_04_population <- function(
           365,
 
         # system age check ----
-        system_age_minor1 = {{ epatient_15_col }} <= 8 &
+        system_age_minor1 = {{ epatient_15_col }} < 8 &
           grepl(
             pattern = year_values,
             x = {{ epatient_16_col }},
@@ -474,7 +503,7 @@ safety_04_population <- function(
           ),
         system_age_minor3 = {{ epatient_15_col }} <= 120 &
           grepl(
-            pattern = minor_values,
+            pattern = days_hours_minutes,
             x = {{ epatient_16_col }},
             ignore.case = TRUE
           ),
@@ -483,7 +512,7 @@ safety_04_population <- function(
           system_age_minor3,
 
         # calculated age check ----
-        calc_age_minor = patient_age_in_years <= 8
+        calc_age_minor = patient_age_in_years < 8
       )
   } else if (
     all(
@@ -495,7 +524,7 @@ safety_04_population <- function(
       dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE) |>
       dplyr::mutate(
         # system age check ----
-        system_age_minor1 = {{ epatient_15_col }} <= 8 &
+        system_age_minor1 = {{ epatient_15_col }} < 8 &
           grepl(
             pattern = year_values,
             x = {{ epatient_16_col }},
@@ -509,7 +538,7 @@ safety_04_population <- function(
           ),
         system_age_minor3 = {{ epatient_15_col }} <= 120 &
           grepl(
-            pattern = minor_values,
+            pattern = days_hours_minutes,
             x = {{ epatient_16_col }},
             ignore.case = TRUE
           ),

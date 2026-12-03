@@ -498,7 +498,6 @@ tbi_injuries <- paste(
 possible_injury <- "Yes|9922005"
 
 # GCS motor values ----
-#' @keywords internal
 GCS_motor_values <- paste(
   "no motor response",
   "extension to pain",
@@ -734,6 +733,77 @@ cardiac_arrest_response_prior <- "3001003|Yes, Prior to Any EMS Arrival"
 # type of scene delay values ----
 scene_delay_values <- "2210011|Extrication"
 
+# patient contact values for data-01 and data-02 ----
+patient_treated <- paste0(
+  patient_care,
+  "|patient treated|4212027|4212029|4212031|4212033|4212035|4212037|it4212\\.142"
+)
+
+# validity score range breaks ----
+validity_band_breaks <- seq(0, 1, by = 0.1)
+
+# validity score range labels raw for data-01 ----
+validity_labels_raw <- paste0(
+  seq(0, 0.9, by = 0.1),
+  "-",
+  seq(0.1, 1, by = 0.1)
+)
+
+# validity score range labels percent for data-01 ----
+validity_labels_pct <-
+  paste0(
+    seq(0, 90, by = 10),
+    "%-",
+    seq(10, 100, by = 10),
+    "%"
+  )
+
+# time band breaks for data-02 ----
+time_band_breaks <- c(
+  -Inf,
+  0,
+  0.25,
+  0.50,
+  1,
+  2,
+  3,
+  7,
+  14,
+  30,
+  60,
+  Inf
+)
+
+# time band labels with raw values for data-02 ----
+time_band_labels_raw <- c(
+  "<0",
+  "0-0.25",
+  "0.25-0.50",
+  "0.50-1",
+  "1-2",
+  "2-3",
+  "3-7",
+  "7-14",
+  "14-30",
+  "30-60",
+  "60+"
+)
+
+# clean time band labels for data-02 ----
+time_band_labels <- c(
+  "Negative Elapsed Documentation Time",
+  "<6 Hours",
+  "6-12 Hours",
+  "12-24 Hours",
+  "1-2 Days",
+  "2-3 Days",
+  "3-7 Days",
+  "1-2 Weeks",
+  "2-4 Weeks",
+  "1-2 Months",
+  ">60 Days"
+)
+
 # answer yes! ----
 yes_code <- "9923003|Yes"
 
@@ -749,3 +819,5 @@ hour_values <- "hours|2516003"
 minute_values <- "minutes|2516005"
 
 month_values <- "months|2516007"
+
+days_hours_minutes <- paste0(day_values, "|", hour_values, "|", minute_values)

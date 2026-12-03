@@ -17,9 +17,9 @@
 #' @inheritParams pediatrics_03b_population
 #' @inheritParams airway_01
 #'
-#' @return A data.frame summarizing results for two population groups (All,
-#'   Adults and Peds) with the following columns:
-#' - `pop`: Population type (All, Adults, and Peds).
+#' @return A data.frame summarizing results for four population groups (All,
+#'   < 10 yrs, 10-64 yrs and >= 65 yrs) with the following columns:
+#' - `pop`: Population type (All, < 10 yrs, 10-64 yrs and >= 65 yrs).
 #' - `numerator`: Count of incidents meeting the measure.
 #' - `denominator`: Total count of included incidents.
 #' - `prop`: Proportion of incidents meeting the measure.
@@ -200,8 +200,6 @@ trauma_04 <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(esituation_02_col),
@@ -303,6 +301,7 @@ trauma_04 <- function(
     # header for calculations ----
     cli::cli_h2("Calculating Trauma-04")
 
+    # 65+ population ----
     population_65 <- trauma_04_populations$population_65 |>
       summarize_measure(
         measure_name = "Trauma-04",
@@ -341,8 +340,22 @@ trauma_04 <- function(
         ...
       )
 
+    # all populations ----
+    population_all <- trauma_04_populations$total_population |>
+      summarize_measure(
+        measure_name = "Trauma-04",
+        population_name = "All",
+        numerator_col = TRAUMA_CENTER,
+        confidence_interval = confidence_interval,
+        method = method,
+        conf.level = conf.level,
+        correct = correct,
+        ...
+      )
+
     # summary ----
     trauma.04 <- dplyr::bind_rows(
+      population_all,
       population_65,
       population_10_64,
       population_10
@@ -444,6 +457,7 @@ trauma_04 <- function(
     # header for calculations ----
     cli::cli_h2("Calculating Trauma-04")
 
+    # 65+ population ----
     population_65 <- trauma_04_populations$population_65 |>
       summarize_measure(
         measure_name = "Trauma-04",
@@ -482,8 +496,22 @@ trauma_04 <- function(
         ...
       )
 
+    # all populations ----
+    population_all <- trauma_04_populations$total_population |>
+      summarize_measure(
+        measure_name = "Trauma-04",
+        population_name = "All",
+        numerator_col = TRAUMA_CENTER,
+        confidence_interval = confidence_interval,
+        method = method,
+        conf.level = conf.level,
+        correct = correct,
+        ...
+      )
+
     # summary ----
     trauma.04 <- dplyr::bind_rows(
+      population_all,
       population_65,
       population_10_64,
       population_10

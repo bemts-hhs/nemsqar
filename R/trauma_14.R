@@ -18,9 +18,9 @@
 #' @inheritParams trauma_14_population
 #' @inheritParams airway_01
 #'
-#' @return A data.frame summarizing results for two population groups (All,
-#'   Adults and Peds) with the following columns:
-#' - `pop`: Population type (All, Adults, and Peds).
+#' @return A data.frame summarizing results for four population groups (All,
+#'   < 10 yrs, 10-64 yrs and >= 65 yrs) with the following columns:
+#' - `pop`: Population type (All, < 10 yrs, 10-64 yrs and >= 65 yrs).
 #' - `numerator`: Count of incidents meeting the measure.
 #' - `denominator`: Total count of included incidents.
 #' - `prop`: Proportion of incidents meeting the measure.
@@ -141,6 +141,77 @@ trauma_14 <- function(
   method <- match.arg(method, choices = c("wilson", "clopper-pearson"))
 
   # Ensure that not all table arguments AND the df argument are fulfilled ----
+  # user only passes df or all table arguments
+  if (
+    all(
+      !is.null(patient_scene_table),
+      !is.null(response_table),
+      !is.null(situation_table),
+      !is.null(vitals_table),
+      !is.null(procedures_table),
+      !is.null(exam_table),
+      !is.null(injury_table),
+      !is.null(disposition_table)
+    ) &&
+      !is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn trauma_14_population} will only work by passing a {.cls data.frame} or {.cls tibble} to the {.var df} argument, or by fulfilling all table arguments.  Please choose to either pass an object of class {.cls data.frame} or {.cls tibble} to the {.var df} argument, or fulfill all table arguments."
+    )
+  }
+
+  # ensure that df or all table arguments are fulfilled ----
+  if (
+    all(
+      is.null(patient_scene_table),
+      is.null(response_table),
+      is.null(situation_table),
+      is.null(vitals_table),
+      is.null(procedures_table),
+      is.null(exam_table),
+      is.null(injury_table),
+      is.null(disposition_table)
+    ) &&
+      is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn trauma_14_population} will only work by passing a {.cls data.frame} or {.cls tibble} to the {.var df} argument, or by fulfilling all table arguments.  Please choose to either pass an object of class {.cls data.frame} or {.cls tibble} to the {.var df} argument, or fulfill all table arguments."
+    )
+  }
+
+  # ensure all *_col arguments are fulfilled ----
+  if (
+    any(
+      missing(erecord_01_col),
+      missing(epatient_15_col),
+      missing(epatient_16_col),
+      missing(esituation_02_col),
+      missing(eresponse_05_col),
+      missing(eresponse_10_col),
+      missing(transport_disposition_col),
+      missing(edisposition_24_col),
+      missing(evitals_06_col),
+      missing(evitals_10_col),
+      missing(evitals_12_col),
+      missing(evitals_14_col),
+      missing(evitals_15_col),
+      missing(evitals_21_col),
+      missing(eexam_16_col),
+      missing(eexam_20_col),
+      missing(eexam_23_col),
+      missing(eexam_25_col),
+      missing(eprocedures_03_col),
+      missing(einjury_01_col),
+      missing(einjury_03_col),
+      missing(einjury_04_col),
+      missing(einjury_09_col)
+    )
+  ) {
+    cli::cli_abort(
+      "One or more of the *_col arguments is missing. Please make sure you pass an unquoted column to each of the *_col arguments to run {.fn trauma_14_population}."
+    )
+  }
+
   # User must pass either `df` or all table arguments, but not both
   if (
     all(
@@ -206,6 +277,19 @@ trauma_14 <- function(
     # header for calculations ----
     cli::cli_h2("Calculating Trauma-14")
 
+    # all populations ----
+    population_all <- trauma_14_populations$total_population |>
+      summarize_measure(
+        measure_name = "Trauma-14",
+        population_name = "All",
+        numerator_col = TRAUMA_ALERT_65,
+        confidence_interval = confidence_interval,
+        method = method,
+        conf.level = conf.level,
+        correct = correct,
+        ...
+      )
+
     # 65+ population ----
     population_65 <- trauma_14_populations$population_65 |>
       summarize_measure(
@@ -247,6 +331,7 @@ trauma_14 <- function(
 
     # summary ----
     trauma.14 <- dplyr::bind_rows(
+      population_all,
       population_65,
       population_10_64,
       population_10
@@ -347,6 +432,19 @@ trauma_14 <- function(
     # header for calculations ----
     cli::cli_h2("Calculating Trauma-14")
 
+    # all populations ----
+    population_all <- trauma_14_populations$total_population |>
+      summarize_measure(
+        measure_name = "Trauma-14",
+        population_name = "All",
+        numerator_col = TRAUMA_ALERT_65,
+        confidence_interval = confidence_interval,
+        method = method,
+        conf.level = conf.level,
+        correct = correct,
+        ...
+      )
+
     # 65+ population
     population_65 <- trauma_14_populations$population_65 |>
       summarize_measure(
@@ -388,6 +486,7 @@ trauma_14 <- function(
 
     # summary ----
     trauma.14 <- dplyr::bind_rows(
+      population_all,
       population_65,
       population_10_64,
       population_10
