@@ -171,9 +171,8 @@ data_01(
 # Stratified analysis
 test_data$vendor <- rep(c("Vendor A", "Vendor B"), each = 5)
 
-test_data |>
 data_01(
-  df = _,
+  df = test_data,
   erecord_01_col = erecord_01,
   incident_date_col = incident_date,
   patient_DOB_col = patient_dob,

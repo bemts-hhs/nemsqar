@@ -10,7 +10,7 @@
 |collate  |English_United States.utf8                                            |
 |ctype    |English_United States.utf8                                            |
 |tz       |America/Chicago                                                       |
-|date     |2026-11-24                                                            |
+|date     |2026-12-03                                                            |
 |pandoc   |NA                                                                    |
 |quarto   |1.11.9 @ C:\Users\nfoss0\AppData\Local\Programs\Quarto\bin\quarto.exe |
 
