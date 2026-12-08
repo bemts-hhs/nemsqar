@@ -55,6 +55,13 @@
 #' * a tibble for the total dataset with computations
 #' * a tibble with a summary of missingness for each column in each table
 #'
+#' @details
+#'
+#' Adult and pediatric populations are determined using NEMSIS patient age
+#' fields. When both `incident_date_col` and `patient_DOB_col` are supplied,
+#' calculated age is used in conjunction with reported age variables to improve
+#' population classification.
+#'
 #' @examples
 #'
 #' # create tables to test correct functioning
@@ -282,8 +289,6 @@ trauma_04_population <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(esituation_02_col),
@@ -319,12 +324,31 @@ trauma_04_population <- function(
     )
   }
 
-  # validate the trauma center IDs as character or factor
-  validate_character_factor(input = trauma_center_facility_IDs, type = "error")
+  # validate the trauma center IDs as character or factor ----
+  validate_character_factor(
+    input = trauma_center_facility_IDs,
+    type = "error",
+    calls = 2
+  )
+
+  # Preserve the user's existing cli progress bar style ----
+  # Many *_population() functions temporarily modify the global
+  # `cli.progress_bar_style` option to display custom progress bars.
+  # Store the current value so it can be restored when the function exits,
+  # regardless of whether execution completes successfully or errors.
+  old_pb_style <- getOption("cli.progress_bar_style")
+
+  # Restore the user's original progress bar style on function exit ----
+  # This prevents package functions from permanently modifying global
+  # session options and avoids unintended side effects elsewhere in R.
+  on.exit(
+    options(cli.progress_bar_style = old_pb_style),
+    add = TRUE
+  )
 
   # options for the progress bar ----
   # a green dot for progress
-  # a white line for note done yet
+  # a white line for tasks not yet complete
   options(cli.progress_bar_style = "dot")
 
   options(
@@ -337,7 +361,7 @@ trauma_04_population <- function(
   # initiate the progress bar process ----
   progress_bar_population <- cli::cli_progress_bar(
     "Running `trauma_04_population()`",
-    total = 31,
+    total = 32,
     type = "tasks",
     clear = FALSE,
     format = "{cli::pb_name} [Working on {cli::pb_current} of {cli::pb_total} tasks] {cli::pb_bar} | {cli::col_blue('Progress')}: {cli::pb_percent} | {cli::col_blue('Runtime')}: [{cli::pb_elapsed}]"
@@ -365,7 +389,8 @@ trauma_04_population <- function(
       input = df,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       logic = "or",
-      type = "error"
+      type = "error",
+      calls = 2
     )
 
     # make tables from df ----
@@ -482,56 +507,64 @@ trauma_04_population <- function(
       input = patient_scene_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = response_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = situation_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = vitals_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = exam_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = procedures_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = injury_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = disposition_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     # get distinct tables when passed to table arguments ----
@@ -629,7 +662,8 @@ trauma_04_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "incident_date_col"
+      var_name = "incident_date_col",
+      calls = 2
     )
 
     validate_class(
@@ -637,7 +671,8 @@ trauma_04_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "patient_DOB_col"
+      var_name = "patient_DOB_col",
+      calls = 2
     )
   }
 
@@ -1209,7 +1244,7 @@ trauma_04_population <- function(
         by = rlang::as_name(rlang::enquo(erecord_01_col))
       ) |>
       dplyr::mutate(
-        SBP_10 = ({{ evitals_06_col }} + ({{ epatient_15_col }} * 2)) >= 70
+        SBP_10 = {{ evitals_06_col }} >= (70 + {{ epatient_15_col }} * 2)
       ) |>
       dplyr::filter(SBP_10) |>
       dplyr::distinct({{ erecord_01_col }}) |>
@@ -1239,7 +1274,7 @@ trauma_04_population <- function(
         by = rlang::as_name(rlang::enquo(erecord_01_col))
       ) |>
       dplyr::mutate(
-        SBP_10 = ({{ evitals_06_col }} + ({{ epatient_15_col }} * 2)) >= 70
+        SBP_10 = {{ evitals_06_col }} >= (70 + {{ epatient_15_col }} * 2)
       ) |>
       dplyr::filter(SBP_10) |>
       dplyr::distinct({{ erecord_01_col }}) |>
@@ -1423,7 +1458,7 @@ trauma_04_population <- function(
           AIRWAY_MANAGEMENT |
           PULSE_OXIMETRY |
           HR_SBP_10_65_PLUS |
-          TRAUMA_TRIAGE_1_2_10_64 |
+          TRAUMA_TRIAGE_1_2_65 |
           EXTREMITIES |
           NEURO |
           TOURNIQUET |
@@ -1488,10 +1523,24 @@ trauma_04_population <- function(
       )
   }
 
-  # summarize ----
   # progress update, these will be repeated throughout the script
   cli::cli_progress_update(
     set = 30,
+    id = progress_bar_population,
+    force = TRUE
+  )
+
+  # total population with all age groups together ----
+  total_population <- dplyr::bind_rows(
+    pop_10,
+    pop_10_64,
+    pop_65
+  )
+
+  # summarize ----
+  # progress update, these will be repeated throughout the script
+  cli::cli_progress_update(
+    set = 31,
     id = progress_bar_population,
     force = TRUE
   )
@@ -1510,7 +1559,7 @@ trauma_04_population <- function(
       "Pulse oximetry < 90",
       "SBP < 110",
       "Respiratory rate < 10 or > 29 ages < 10 yrs",
-      "(SBP + (Pt. Age * 2)) >= 70 ages < 10 yrs",
+      "SBP >= (Pt. Age * 2) + 70)) ages < 10 yrs",
       "Heart rate greater than SBP ages >= 10 yrs",
       "Met trauma triage criteria 1-2 ages 65+ yrs",
       "Met trauma triage criteria 1-2 ages 10-64 yrs",
@@ -1563,7 +1612,7 @@ trauma_04_population <- function(
   )
 
   cli::cli_progress_update(
-    set = 31,
+    set = 32,
     id = progress_bar_population,
     force = TRUE
   )
@@ -1574,6 +1623,7 @@ trauma_04_population <- function(
     population_65 = pop_65,
     population_10_64 = pop_10_64,
     population_10 = pop_10,
+    total_population = total_population,
     initial_population = initial_population,
     computing_population = computing_population,
     missingness = missings

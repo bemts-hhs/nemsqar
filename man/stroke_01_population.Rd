@@ -11,6 +11,10 @@ stroke_01_population(
   situation_table = NULL,
   vitals_table = NULL,
   erecord_01_col,
+  incident_date_col = NULL,
+  patient_DOB_col = NULL,
+  epatient_15_col,
+  epatient_16_col,
   eresponse_05_col,
   esituation_11_col,
   esituation_12_col,
@@ -39,6 +43,20 @@ fields needed.}
 
 \item{erecord_01_col}{The column representing the EMS record unique
 identifier.}
+
+\item{incident_date_col}{Column that contains the incident date. This
+defaults to \code{NULL} as it is optional in case not available due to PII
+restrictions.}
+
+\item{patient_DOB_col}{Column that contains the patient's date of birth. This
+defaults to \code{NULL} as it is optional in case not available due to PII
+restrictions.}
+
+\item{epatient_15_col}{Column representing the patient's numeric age agnostic
+of unit.}
+
+\item{epatient_16_col}{Column representing the patient's age unit ("Years",
+"Months", "Days", "Hours", or "Minutes").}
 
 \item{eresponse_05_col}{Column that contains eResponse.05 or the response
 type.}
@@ -77,6 +95,12 @@ records to identify needed information for the calculations.
 Identifies key categories related to stroke-related incidents in an EMS
 dataset, specifically focusing on cases where 911 was called for stroke, and
 a stroke scale was administered. .
+}
+\details{
+Adult and pediatric populations are determined using NEMSIS patient age
+fields. When both \code{incident_date_col} and \code{patient_DOB_col} are supplied,
+calculated age is used in conjunction with reported age variables to improve
+population classification.
 }
 \examples{
 
@@ -131,6 +155,10 @@ a stroke scale was administered. .
                               situation_table = situation_table,
                               vitals_table = vitals_table,
                               erecord_01_col = erecord_01,
+                              incident_date_col = incident_date,
+                              patient_DOB_col = patient_dob,
+                              epatient_15_col = epatient_15,
+                              epatient_16_col = epatient_16,
                               eresponse_05_col = eresponse_05,
                               esituation_11_col = esituation_11,
                               esituation_12_col = esituation_12,

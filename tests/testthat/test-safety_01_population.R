@@ -106,10 +106,9 @@ testthat::test_that("safety_01_population fails with unknown columns", {
       eresponse_05_col = "dummy",
       eresponse_24_col = "dummy"
     ),
-    "One or more of"
+    "Can't select columns that don't exist"
   )
 })
-
 
 testthat::test_that("safety_01_population correctly classifies patient age", {
   df <- tibble::tibble(

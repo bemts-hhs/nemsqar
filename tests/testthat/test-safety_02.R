@@ -194,3 +194,229 @@ testthat::test_that("safety_02 returns empty result for non-matching criteria", 
 
   testthat::expect_equal(sum(result$denominator), 0)
 })
+
+testthat::test_that("safety_02 errors when deprecated transport_disposition_cols is used", {
+  test_data <- tibble::tibble(
+    erecord_01 = "R1",
+    epatient_15 = 30,
+    epatient_16 = "Years",
+    eresponse_05 = 2205001,
+    edisposition_18 = 4218015,
+    edisposition_28 = 4228001,
+    edisposition_30 = 4230001
+  )
+
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30,
+
+      # deprecated argument
+      transport_disposition_cols = "DATA"
+    ),
+    class = "lifecycle_error_deprecated"
+  )
+})
+
+testthat::test_that("safety_02 errors when both df and tables are supplied", {
+  test_data <- tibble::tibble(
+    erecord_01 = "R1",
+    epatient_15 = 30,
+    epatient_16 = "Years",
+    eresponse_05 = 2205001,
+    edisposition_18 = 4218015,
+    edisposition_28 = 4228001,
+    edisposition_30 = 4230001
+  )
+
+  patient_table <- tibble::tibble(
+    erecord_01 = "R1",
+    incident_date = Sys.Date(),
+    patient_dob = as.Date("1990-01-01"),
+    epatient_15 = 30,
+    epatient_16 = "Years"
+  )
+
+  response_table <- tibble::tibble(
+    erecord_01 = "R1",
+    eresponse_05 = 2205001
+  )
+
+  disposition_table <- tibble::tibble(
+    erecord_01 = "R1",
+    edisposition_18 = 4218015,
+    edisposition_28 = 4228001,
+    edisposition_30 = 4230001
+  )
+
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      patient_scene_table = patient_table,
+      response_table = response_table,
+      disposition_table = disposition_table,
+      erecord_01_col = erecord_01,
+      incident_date_col = incident_date,
+      patient_DOB_col = patient_dob,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30
+    ),
+    "will only work by passing"
+  )
+})
+
+testthat::test_that("safety_02 errors when neither df nor tables are supplied", {
+  testthat::expect_error(
+    safety_02(
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30
+    ),
+    "will only work by passing"
+  )
+})
+
+testthat::test_that("safety_02 errors when any required *_col argument is omitted", {
+  test_data <- tibble::tibble(
+    erecord_01 = "R1",
+    epatient_15 = 30,
+    epatient_16 = "Years",
+    eresponse_05 = 2205001,
+    edisposition_18 = 4218015,
+    edisposition_28 = 4228001,
+    edisposition_30 = 4230001
+  )
+
+  common_error <-
+    "One or more of the \\*_col arguments is missing"
+
+  # erecord_01_col
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30
+    ),
+    common_error
+  )
+
+  # epatient_15_col
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30
+    ),
+    common_error
+  )
+
+  # epatient_16_col
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30
+    ),
+    common_error
+  )
+
+  # eresponse_05_col
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30
+    ),
+    common_error
+  )
+
+  # edisposition_18_col
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_28_col = edisposition_28,
+      transport_disposition_col = edisposition_30
+    ),
+    common_error
+  )
+
+  # edisposition_28_col
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      transport_disposition_col = edisposition_30
+    ),
+    common_error
+  )
+
+  # transport_disposition_col
+  testthat::expect_error(
+    safety_02(
+      df = test_data,
+      erecord_01_col = erecord_01,
+      incident_date_col = NULL,
+      patient_DOB_col = NULL,
+      epatient_15_col = epatient_15,
+      epatient_16_col = epatient_16,
+      eresponse_05_col = eresponse_05,
+      edisposition_18_col = edisposition_18,
+      edisposition_28_col = edisposition_28
+    ),
+    common_error
+  )
+})

@@ -24,6 +24,13 @@
 #' * a tibble for the total dataset with computations
 #' * a tibble with a summary of missingness for each column in each table
 #'
+#' @details
+#'
+#' Adult and pediatric populations are determined using NEMSIS patient age
+#' fields. When both `incident_date_col` and `patient_DOB_col` are supplied,
+#' calculated age is used in conjunction with reported age variables to improve
+#' population classification.
+#'
 #' @examples
 #'
 #' # If you are sourcing your data from a SQL database connection
@@ -181,8 +188,6 @@ airway_18_population <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(eresponse_05_col),
@@ -201,9 +206,24 @@ airway_18_population <- function(
     )
   }
 
+  # Preserve the user's existing cli progress bar style ----
+  # Many *_population() functions temporarily modify the global
+  # `cli.progress_bar_style` option to display custom progress bars.
+  # Store the current value so it can be restored when the function exits,
+  # regardless of whether execution completes successfully or errors.
+  old_pb_style <- getOption("cli.progress_bar_style")
+
+  # Restore the user's original progress bar style on function exit ----
+  # This prevents package functions from permanently modifying global
+  # session options and avoids unintended side effects elsewhere in R.
+  on.exit(
+    options(cli.progress_bar_style = old_pb_style),
+    add = TRUE
+  )
+
   # options for the progress bar ----
   # a green dot for progress
-  # a white line for note done yet
+  # a white line for tasks not yet complete
   options(cli.progress_bar_style = "dot")
 
   options(
@@ -216,7 +236,7 @@ airway_18_population <- function(
   # Initialize the progress bar ----
   progress_bar_population <- cli::cli_progress_bar(
     "Running `airway_18_population()`",
-    total = 13,
+    total = 14,
     type = "tasks",
     clear = FALSE,
     format = "{cli::pb_name} [Working on {cli::pb_current} of {cli::pb_total} tasks] {cli::pb_bar} | {cli::col_blue('Progress')}: {cli::pb_percent} | {cli::col_blue('Runtime')}: [{cli::pb_elapsed}]"
@@ -266,7 +286,8 @@ airway_18_population <- function(
       input = df,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       logic = "or",
-      type = "error"
+      type = "error",
+      calls = 2
     )
 
     # make tables from df ----
@@ -374,28 +395,32 @@ airway_18_population <- function(
       input = patient_scene_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = procedures_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = vitals_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = response_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     # optionally use eairway fields ----
@@ -404,7 +429,8 @@ airway_18_population <- function(
         input = airway_table,
         structure_type = c("data.frame", "tbl", "tbl_df"),
         type = "error",
-        logic = "or"
+        logic = "or",
+        calls = 2
       )
     }
 
@@ -451,9 +477,11 @@ airway_18_population <- function(
       dplyr::distinct()
 
     if (
-      all(is.na(procedures_table[[rlang::as_name(rlang::enquo(
-        eprocedures_03_col
-      ))]]))
+      all(
+        is.na(
+          procedures_table[[rlang::as_name(rlang::enquo(eprocedures_03_col))]]
+        )
+      )
     ) {
       cli::cli_warn(
         "eprocedures_03_col is entirely missing. Returning an empty result."
@@ -482,7 +510,8 @@ airway_18_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "incident_date_col"
+      var_name = "incident_date_col",
+      calls = 2
     )
 
     validate_class(
@@ -490,7 +519,8 @@ airway_18_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "patient_DOB_col"
+      var_name = "patient_DOB_col",
+      calls = 2
     )
   }
 
@@ -517,7 +547,8 @@ airway_18_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "evitals_01_col"
+      var_name = "evitals_01_col",
+      calls = 2
     )
 
     validate_class(
@@ -525,7 +556,8 @@ airway_18_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "eprocedures_01_col"
+      var_name = "eprocedures_01_col",
+      calls = 2
     )
 
     validate_class(
@@ -533,7 +565,8 @@ airway_18_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "eairway_02_col"
+      var_name = "eairway_02_col",
+      calls = 2
     )
 
     # Validate the datetime fields in the applicable tables ----
@@ -543,7 +576,8 @@ airway_18_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "evitals_01_col"
+      var_name = "evitals_01_col",
+      calls = 2
     )
 
     validate_class(
@@ -551,7 +585,8 @@ airway_18_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "eprocedures_01_col"
+      var_name = "eprocedures_01_col",
+      calls = 2
     )
   }
 
@@ -972,9 +1007,23 @@ airway_18_population <- function(
       call_911
     )
 
+  cli::cli_progress_update(set = 10, id = progress_bar_population, force = TRUE)
+
+  # All Populations ----
+  total_population <- initial_population |>
+    dplyr::filter(
+      not_performed_prior,
+      non_missing_procedure_time
+    ) |>
+    dplyr::filter(
+      {{ eprocedures_01_col }} == max({{ eprocedures_01_col }}, na.rm = TRUE),
+      .by = {{ erecord_01_col }}
+    ) |>
+    dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE)
+
   # Adult and Pediatric Populations ----
 
-  cli::cli_progress_update(set = 10, id = progress_bar_population, force = TRUE)
+  cli::cli_progress_update(set = 11, id = progress_bar_population, force = TRUE)
 
   # filter adult ----
   adult_pop <- initial_population |>
@@ -989,7 +1038,7 @@ airway_18_population <- function(
     ) |>
     dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE)
 
-  cli::cli_progress_update(set = 11, id = progress_bar_population, force = TRUE)
+  cli::cli_progress_update(set = 12, id = progress_bar_population, force = TRUE)
 
   # filter peds ----
   peds_pop <- initial_population |>
@@ -1006,7 +1055,7 @@ airway_18_population <- function(
 
   # summarize ----
 
-  cli::cli_progress_update(set = 12, id = progress_bar_population, force = TRUE)
+  cli::cli_progress_update(set = 13, id = progress_bar_population, force = TRUE)
 
   # get total number of procedures examined ----
   n_procedures <- procedures_ordered |>
@@ -1120,11 +1169,12 @@ airway_18_population <- function(
 
   # get the populations of interest ----
 
-  cli::cli_progress_update(set = 13, id = progress_bar_population, force = TRUE)
+  cli::cli_progress_update(set = 14, id = progress_bar_population, force = TRUE)
 
   # gather data into a list for multi-use output ----
   airway.18.population <- list(
     filter_process = filter_counts,
+    total_population = total_population,
     adults = adult_pop,
     peds = peds_pop,
     initial_population = initial_population,

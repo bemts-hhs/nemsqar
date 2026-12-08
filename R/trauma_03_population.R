@@ -27,6 +27,13 @@
 #' * a tibble for the total dataset with computations
 #' * a tibble with a summary of missingness for each column in each table
 #'
+#' @details
+#'
+#' Adult and pediatric populations are determined using NEMSIS patient age
+#' fields. When both `incident_date_col` and `patient_DOB_col` are supplied,
+#' calculated age is used in conjunction with reported age variables to improve
+#' population classification.
+#'
 #' @examples
 #'
 #' # create tables to test correct functioning
@@ -179,8 +186,6 @@ trauma_03_population <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(esituation_02_col),
@@ -198,9 +203,24 @@ trauma_03_population <- function(
     )
   }
 
+  # Preserve the user's existing cli progress bar style ----
+  # Many *_population() functions temporarily modify the global
+  # `cli.progress_bar_style` option to display custom progress bars.
+  # Store the current value so it can be restored when the function exits,
+  # regardless of whether execution completes successfully or errors.
+  old_pb_style <- getOption("cli.progress_bar_style")
+
+  # Restore the user's original progress bar style on function exit ----
+  # This prevents package functions from permanently modifying global
+  # session options and avoids unintended side effects elsewhere in R.
+  on.exit(
+    options(cli.progress_bar_style = old_pb_style),
+    add = TRUE
+  )
+
   # options for the progress bar ----
   # a green dot for progress
-  # a white line for note done yet
+  # a white line for tasks not yet complete
   options(cli.progress_bar_style = "dot")
 
   options(
@@ -240,7 +260,8 @@ trauma_03_population <- function(
       input = df,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       logic = "or",
-      type = "error"
+      type = "error",
+      calls = 2
     )
 
     # make tables from df ----
@@ -254,9 +275,7 @@ trauma_03_population <- function(
         -{{ evitals_01_col }},
         -{{ evitals_27_col }},
         -{{ evitals_27_initial_col }},
-        -{{ evitals_27_last_col }},
-        -{{ edisposition_28_col }},
-        -c({{ transport_disposition_col }})
+        -{{ evitals_27_last_col }}
       ) |>
       dplyr::distinct({{ erecord_01_col }}, .keep_all = TRUE)
 
@@ -308,35 +327,40 @@ trauma_03_population <- function(
       input = patient_scene_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = response_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = situation_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = vitals_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = disposition_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     # get distinct tables when passed to table arguments ----
@@ -398,7 +422,8 @@ trauma_03_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "incident_date_col"
+      var_name = "incident_date_col",
+      calls = 2
     )
 
     validate_class(
@@ -406,7 +431,8 @@ trauma_03_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "patient_DOB_col"
+      var_name = "patient_DOB_col",
+      calls = 2
     )
   }
 
@@ -432,7 +458,8 @@ trauma_03_population <- function(
     input = vitals_table[[vitals_date_time_name]],
     class_type = c("date", "date-time"),
     logic = "or",
-    type = "error"
+    type = "error",
+    calls = 2
   )
 
   ###_____________________________________________________________________________
@@ -627,24 +654,32 @@ trauma_03_population <- function(
         {{ evitals_01_col }}
       ) |>
       dplyr::distinct() |>
-      dplyr::group_by({{ erecord_01_col }}) |>
-      dplyr::mutate(
+      dplyr::arrange(
+        {{ erecord_01_col }},
+        {{ evitals_01_col }}
+      ) |>
+      dplyr::summarize(
+        # Initial and last pain scales ----
+        initial_pain_scale = dplyr::first(
+          {{ evitals_27_initial_col }},
+          na_rm = TRUE
+        ),
+        last_pain_scale = dplyr::last(
+          {{ evitals_27_last_col }},
+          na_rm = TRUE
+        ),
+
         # Initial and last pain scale times ----
         initial_pain_scale_time = dplyr::first(
           {{ evitals_01_col }},
           na_rm = TRUE
         ),
-        last_pain_scale_time = dplyr::last({{ evitals_01_col }}, na_rm = TRUE)
-      ) |>
-      dplyr::ungroup() |>
-      dplyr::select(
-        {{ erecord_01_col }},
-        initial_pain_scale_time,
-        {{ evitals_27_initial_col }},
-        last_pain_scale_time,
-        {{ evitals_27_last_col }}
-      ) |>
-      dplyr::distinct()
+        last_pain_scale_time = dplyr::last(
+          {{ evitals_01_col }},
+          na_rm = TRUE
+        ),
+        .by = {{ erecord_01_col }}
+      )
 
     cli::cli_progress_update(
       set = 7,
@@ -655,7 +690,7 @@ trauma_03_population <- function(
     # pain scale > 0 and corresponding vitals time not missing ----
     pain_scale_time_data <- vitals_table_mutate |>
       dplyr::filter(
-        {{ evitals_27_initial_col }} > 0,
+        initial_pain_scale > 0,
         !is.na(initial_pain_scale_time)
       ) |>
       dplyr::distinct({{ erecord_01_col }}) |>
@@ -675,7 +710,7 @@ trauma_03_population <- function(
           ~ !is.na(.)
         ) &
 
-          ({{ evitals_27_last_col }} < {{ evitals_27_initial_col }})
+          (last_pain_scale < initial_pain_scale)
       ) |>
       dplyr::distinct({{ erecord_01_col }}) |>
       dplyr::pull({{ erecord_01_col }})
@@ -694,17 +729,18 @@ trauma_03_population <- function(
         {{ evitals_01_col }}
       ) |>
       dplyr::distinct() |>
-      dplyr::group_by({{ erecord_01_col }}) |>
-      dplyr::mutate(
+      dplyr::arrange(
+        {{ erecord_01_col }},
+        {{ evitals_01_col }}
+      ) |>
+      dplyr::summarize(
         # Initial and last pain scales ----
         initial_pain_scale = dplyr::first(
           {{ evitals_27_col }},
-          order_by = {{ evitals_01_col }},
           na_rm = TRUE
         ),
         last_pain_scale = dplyr::last(
           {{ evitals_27_col }},
-          order_by = {{ evitals_01_col }},
           na_rm = TRUE
         ),
 
@@ -713,17 +749,12 @@ trauma_03_population <- function(
           {{ evitals_01_col }},
           na_rm = TRUE
         ),
-        last_pain_scale_time = dplyr::last({{ evitals_01_col }}, na_rm = TRUE)
-      ) |>
-      dplyr::ungroup() |>
-      dplyr::select(
-        {{ erecord_01_col }},
-        initial_pain_scale_time,
-        initial_pain_scale,
-        last_pain_scale_time,
-        last_pain_scale
-      ) |>
-      dplyr::distinct()
+        last_pain_scale_time = dplyr::last(
+          {{ evitals_01_col }},
+          na_rm = TRUE
+        ),
+        .by = c({{ erecord_01_col }})
+      )
 
     # pain scale > 0 and corresponding vitals time not missing ----
     pain_scale_time_data <- vitals_table_mutate |>

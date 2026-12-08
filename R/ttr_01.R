@@ -15,7 +15,7 @@
 #' @inheritParams ttr_01_population
 #' @inheritParams airway_01
 #'
-#' @return A data.frame summarizing results for two population groups (All,
+#' @return A data.frame summarizing results for three population groups (All,
 #'   Adults and Peds) with the following columns:
 #' - `pop`: Population type (All, Adults, and Peds).
 #' - `numerator`: Count of incidents meeting the measure.
@@ -109,6 +109,65 @@ ttr_01 <- function(
 
   # Ensure that not all table arguments AND the df argument are fulfilled ----
   # User must pass either `df` or all table arguments, but not both
+  if (
+    any(
+      !is.null(patient_scene_table),
+      !is.null(vitals_table),
+      !is.null(arrest_table),
+      !is.null(disposition_table),
+      !is.null(response_table)
+    ) &&
+
+      !is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn ttr_01} requires either a {.cls data.frame} or {.cls tibble} passed to the {.var df} argument, or all table arguments to be fulfilled. Please choose one approach."
+    )
+  }
+
+  # Ensure that df or all table arguments are fulfilled ----
+
+  if (
+    all(
+      is.null(patient_scene_table),
+      is.null(vitals_table),
+      is.null(arrest_table),
+      is.null(disposition_table),
+      is.null(response_table)
+    ) &&
+
+      is.null(df)
+  ) {
+    cli::cli_abort(
+      "{.fn ttr_01} requires either a {.cls data.frame} or {.cls tibble} passed to the {.var df} argument, or all table arguments to be fulfilled. Please choose one approach."
+    )
+  }
+
+  # Ensure all *_col arguments are fulfilled ----
+
+  if (
+    any(
+      missing(erecord_01_col),
+      missing(epatient_15_col),
+      missing(epatient_16_col),
+      missing(eresponse_05_col),
+      missing(transport_disposition_col),
+      missing(earrest_01_col),
+      missing(evitals_06_col),
+      missing(evitals_07_col),
+      missing(evitals_10_col),
+      missing(evitals_12_col),
+      missing(evitals_14_col),
+      missing(evitals_23_col),
+      missing(evitals_26_col)
+    )
+  ) {
+    cli::cli_abort(
+      "One or more of the *_col arguments is missing. Please ensure you pass an unquoted column to each of the *_col arguments to run {.fn ttr_01}."
+    )
+  }
+
+  # User must pass either `df` or all table arguments, but not both
 
   if (
     any(
@@ -162,10 +221,10 @@ ttr_01 <- function(
 
     # summarize ----
     ttr.01 <- results_summarize(
-      total_population = NULL,
+      total_population = ttr_01_populations$total_population,
       adult_population = ttr_01_populations$adults,
       peds_population = ttr_01_populations$peds,
-      population_names = c("adults", "peds"),
+      population_names = c("all", "adults", "peds"),
       measure_name = "TTR-01",
       numerator_col = VITALS,
       confidence_interval = confidence_interval,
@@ -259,10 +318,10 @@ ttr_01 <- function(
 
     # summarize ----
     ttr.01 <- results_summarize(
-      total_population = NULL,
+      total_population = ttr_01_populations$total_population,
       adult_population = ttr_01_populations$adults,
       peds_population = ttr_01_populations$peds,
-      population_names = c("adults", "peds"),
+      population_names = c("all", "adults", "peds"),
       measure_name = "TTR-01",
       numerator_col = VITALS,
       confidence_interval = confidence_interval,

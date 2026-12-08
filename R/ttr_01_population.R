@@ -24,6 +24,13 @@
 #' * a tibble for the total dataset with computations
 #' * a tibble with a summary of missingness for each column in each table
 #'
+#' @details
+#'
+#' Adult and pediatric populations are determined using NEMSIS patient age
+#' fields. When both `incident_date_col` and `patient_DOB_col` are supplied,
+#' calculated age is used in conjunction with reported age variables to improve
+#' population classification.
+#'
 #' @examples
 #' # create tables to test correct functioning
 #'
@@ -167,8 +174,6 @@ ttr_01_population <- function(
   if (
     any(
       missing(erecord_01_col),
-      missing(incident_date_col),
-      missing(patient_DOB_col),
       missing(epatient_15_col),
       missing(epatient_16_col),
       missing(eresponse_05_col),
@@ -188,9 +193,24 @@ ttr_01_population <- function(
     )
   }
 
+  # Preserve the user's existing cli progress bar style ----
+  # Many *_population() functions temporarily modify the global
+  # `cli.progress_bar_style` option to display custom progress bars.
+  # Store the current value so it can be restored when the function exits,
+  # regardless of whether execution completes successfully or errors.
+  old_pb_style <- getOption("cli.progress_bar_style")
+
+  # Restore the user's original progress bar style on function exit ----
+  # This prevents package functions from permanently modifying global
+  # session options and avoids unintended side effects elsewhere in R.
+  on.exit(
+    options(cli.progress_bar_style = old_pb_style),
+    add = TRUE
+  )
+
   # options for the progress bar ----
   # a green dot for progress
-  # a white line for note done yet
+  # a white line for tasks not yet complete
   options(cli.progress_bar_style = "dot")
 
   options(
@@ -203,7 +223,7 @@ ttr_01_population <- function(
   # initiate the progress bar process ----
   progress_bar_population <- cli::cli_progress_bar(
     "Running `ttr_01_population()`",
-    total = 13,
+    total = 11,
     type = "tasks",
     clear = FALSE,
     format = "{cli::pb_name} [Working on {cli::pb_current} of {cli::pb_total} tasks] {cli::pb_bar} | {cli::col_blue('Progress')}: {cli::pb_percent} | {cli::col_blue('Runtime')}: [{cli::pb_elapsed}]"
@@ -231,7 +251,8 @@ ttr_01_population <- function(
       input = df,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       logic = "or",
-      type = "error"
+      type = "error",
+      calls = 2
     )
 
     # make tables from df ----
@@ -304,35 +325,40 @@ ttr_01_population <- function(
       input = patient_scene_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = response_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = arrest_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = vitals_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     validate_data_structure(
       input = disposition_table,
       structure_type = c("data.frame", "tbl", "tbl_df"),
       type = "error",
-      logic = "or"
+      logic = "or",
+      calls = 2
     )
 
     # get distinct tables when passed to table arguments ----
@@ -399,7 +425,8 @@ ttr_01_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "incident_date_col"
+      var_name = "incident_date_col",
+      calls = 2
     )
 
     validate_class(
@@ -407,7 +434,8 @@ ttr_01_population <- function(
       class_type = c("date", "date-time"),
       logic = "or",
       type = "error",
-      var_name = "patient_DOB_col"
+      var_name = "patient_DOB_col",
+      calls = 2
     )
   }
 
@@ -601,7 +629,7 @@ ttr_01_population <- function(
       sp02 = max(!is.na({{ evitals_12_col }})),
       rr = max(!is.na({{ evitals_14_col }})),
       gcs = max(!is.na({{ evitals_23_col }})),
-      avpu = max(!is.na({{ evitals_23_col }})),
+      avpu = max(!is.na({{ evitals_26_col }})),
       vitals = max(sbp & dbp & hr & sp02 & rr & (gcs | avpu), na.rm = TRUE),
       .by = {{ erecord_01_col }}
     ) |>
@@ -640,6 +668,18 @@ ttr_01_population <- function(
     force = TRUE
   )
 
+  # get the total population for the measure ----
+  total_population <- initial_population |>
+    dplyr::filter(
+      NOT_CARDIAC_ARREST
+    )
+
+  cli::cli_progress_update(
+    set = 8,
+    id = progress_bar_population,
+    force = TRUE
+  )
+
   # Adult and Pediatric Populations ----
 
   if (
@@ -657,7 +697,7 @@ ttr_01_population <- function(
       )
 
     cli::cli_progress_update(
-      set = 8,
+      set = 9,
       id = progress_bar_population,
       force = TRUE
     )
@@ -684,7 +724,7 @@ ttr_01_population <- function(
       )
 
     cli::cli_progress_update(
-      set = 8,
+      set = 9,
       id = progress_bar_population,
       force = TRUE
     )
@@ -701,7 +741,7 @@ ttr_01_population <- function(
   # summarize ----
 
   cli::cli_progress_update(
-    set = 9,
+    set = 10,
     id = progress_bar_population,
     force = TRUE
   )
@@ -733,7 +773,7 @@ ttr_01_population <- function(
   # get the populations of interest ----
 
   cli::cli_progress_update(
-    set = 10,
+    set = 11,
     id = progress_bar_population,
     force = TRUE
   )
@@ -743,6 +783,7 @@ ttr_01_population <- function(
     filter_process = filter_counts,
     adults = adult_pop,
     peds = peds_pop,
+    total_population = total_population,
     initial_population = initial_population,
     computing_population = computing_population,
     missingness = missings
