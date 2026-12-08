@@ -153,6 +153,14 @@ contributing to this project, you agree to abide by its terms.
   : Asthma-01 Calculation
 - [`asthma_01_population()`](https://bemts-hhs.github.io/nemsqar/reference/asthma_01_population.md)
   : Asthma-01 Populations
+- [`data_01()`](https://bemts-hhs.github.io/nemsqar/reference/data_01.md)
+  : Data-01 Calculation
+- [`data_01_population()`](https://bemts-hhs.github.io/nemsqar/reference/data_01_population.md)
+  : Data-01 Population
+- [`data_02()`](https://bemts-hhs.github.io/nemsqar/reference/data_02.md)
+  : Data-02 Calculation
+- [`data_02_population()`](https://bemts-hhs.github.io/nemsqar/reference/data_02_population.md)
+  : Data-02 Population
 - [`hypoglycemia_01()`](https://bemts-hhs.github.io/nemsqar/reference/hypoglycemia_01.md)
   : Hypoglycemia-01
 - [`hypoglycemia_01_population()`](https://bemts-hhs.github.io/nemsqar/reference/hypoglycemia_01_population.md)

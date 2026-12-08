@@ -230,7 +230,7 @@ data_01(
 #> ── Calculating Data-01 ──
 #> 
 #> 
-#> ✔ Function completed in 0.1191 secs.
+#> ✔ Function completed in 0.15938 secs.
 #> 
 #> $distribution
 #> $distribution$overall
@@ -305,7 +305,7 @@ data_01(
 #> ── Calculating Data-01 ──
 #> 
 #> 
-#> ✔ Function completed in 0.14093 secs.
+#> ✔ Function completed in 0.19395 secs.
 #> 
 #> $distribution
 #> $distribution$overall

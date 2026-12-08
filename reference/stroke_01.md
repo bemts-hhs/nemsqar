@@ -16,6 +16,10 @@ stroke_01(
   situation_table = NULL,
   vitals_table = NULL,
   erecord_01_col,
+  incident_date_col = NULL,
+  patient_DOB_col = NULL,
+  epatient_15_col,
+  epatient_16_col,
   eresponse_05_col,
   esituation_11_col,
   esituation_12_col,
@@ -60,6 +64,26 @@ stroke_01(
 - erecord_01_col:
 
   The column representing the EMS record unique identifier.
+
+- incident_date_col:
+
+  Column that contains the incident date. This defaults to `NULL` as it
+  is optional in case not available due to PII restrictions.
+
+- patient_DOB_col:
+
+  Column that contains the patient's date of birth. This defaults to
+  `NULL` as it is optional in case not available due to PII
+  restrictions.
+
+- epatient_15_col:
+
+  Column representing the patient's numeric age agnostic of unit.
+
+- epatient_16_col:
+
+  Column representing the patient's age unit ("Years", "Months", "Days",
+  "Hours", or "Minutes").
 
 - eresponse_05_col:
 
@@ -122,8 +146,8 @@ stroke_01(
 
 ## Value
 
-A data.frame summarizing results for two population groups (All, Adults
-and Peds) with the following columns:
+A data.frame summarizing results for three population groups (All,
+Adults and Peds) with the following columns:
 
 - `pop`: Population type (All, Adults, and Peds).
 
@@ -171,6 +195,8 @@ Nicolas Foss, Ed.D., MS
     erecord_01_col = erecord_01,
     incident_date_col = NULL,
     patient_DOB_col = NULL,
+    epatient_15_col = epatient_15,
+    epatient_16_col = epatient_16,
     eresponse_05_col = eresponse_05,
     esituation_11_col = esituation_11,
     esituation_12_col = esituation_12,
@@ -185,28 +211,32 @@ Nicolas Foss, Ed.D., MS
 #> 
 #> ── Gathering Records for Stroke-01 ──
 #> 
-#> Running `stroke_01_population()`  [Working on 1 of 11 tasks] ●●●●──────────────…
-#> Running `stroke_01_population()`  [Working on 2 of 11 tasks] ●●●●●●────────────…
-#> Running `stroke_01_population()`  [Working on 3 of 11 tasks] ●●●●●●●●●─────────…
-#> Running `stroke_01_population()`  [Working on 4 of 11 tasks] ●●●●●●●●●●●●──────…
-#> Running `stroke_01_population()`  [Working on 5 of 11 tasks] ●●●●●●●●●●●●●●●───…
-#> Running `stroke_01_population()`  [Working on 6 of 11 tasks] ●●●●●●●●●●●●●●●●●─…
-#> Running `stroke_01_population()`  [Working on 7 of 11 tasks] ●●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 8 of 11 tasks] ●●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 9 of 11 tasks] ●●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 10 of 11 tasks] ●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 11 of 11 tasks] ●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 1 of 13 tasks] ●●●───────────────…
+#> Running `stroke_01_population()`  [Working on 2 of 13 tasks] ●●●●●●────────────…
+#> Running `stroke_01_population()`  [Working on 3 of 13 tasks] ●●●●●●●●──────────…
+#> Running `stroke_01_population()`  [Working on 4 of 13 tasks] ●●●●●●●●●●────────…
+#> Running `stroke_01_population()`  [Working on 5 of 13 tasks] ●●●●●●●●●●●●●─────…
+#> Running `stroke_01_population()`  [Working on 6 of 13 tasks] ●●●●●●●●●●●●●●●───…
+#> Running `stroke_01_population()`  [Working on 7 of 13 tasks] ●●●●●●●●●●●●●●●●●─…
+#> Running `stroke_01_population()`  [Working on 8 of 13 tasks] ●●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 9 of 13 tasks] ●●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 10 of 13 tasks] ●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 11 of 13 tasks] ●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 12 of 13 tasks] ●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 13 of 13 tasks] ●●●●●●●●●●●●●●●●●…
 #> 
 #> 
 #> 
 #> ── Calculating Stroke-01 ──
 #> 
 #> 
-#> ✔ Function completed in 0.20494 secs.
+#> ✔ Function completed in 0.15774 secs.
 #> 
 #> Warning: In `prop.test()`: Chi-squared approximation may be incorrect for any n < 10.
-#> # A tibble: 1 × 8
-#>   measure   pop   numerator denominator  prop prop_label lower_ci upper_ci
-#>   <chr>     <chr>     <int>       <int> <dbl> <chr>         <dbl>    <dbl>
-#> 1 Stroke-01 All           5           5     1 100%          0.463        1
+#> # A tibble: 3 × 8
+#>   measure   pop    numerator denominator  prop prop_label lower_ci upper_ci
+#>   <chr>     <chr>      <int>       <int> <dbl> <chr>         <dbl>    <dbl>
+#> 1 Stroke-01 Adults         3           3     1 100%         0.310         1
+#> 2 Stroke-01 Peds           1           1     1 100%         0.0546        1
+#> 3 Stroke-01 All            4           4     1 100%         0.396         1
 ```

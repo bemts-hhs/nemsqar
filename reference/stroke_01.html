@@ -13,7 +13,7 @@ impressions and scales, and aggregates results by unique patient encounters."><m
 
     <a class="navbar-brand me-2" href="../index.html">nemsqar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@ impressions and scales, and aggregates results by unique patient encounters."><m
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Stroke-01 Calculation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/bemts-hhs/nemsqar/blob/v1.2.1.9000/R/stroke_01.R" class="external-link"><code>R/stroke_01.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/bemts-hhs/nemsqar/blob/main/R/stroke_01.R" class="external-link"><code>R/stroke_01.R</code></a></small>
       <div class="d-none name"><code>stroke_01.Rd</code></div>
     </div>
 
@@ -55,6 +55,10 @@ impressions and scales, and aggregates results by unique patient encounters.</p>
 <span>  situation_table <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vitals_table <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">erecord_01_col</span>,</span>
+<span>  incident_date_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  patient_DOB_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">epatient_15_col</span>,</span>
+<span>  <span class="va">epatient_16_col</span>,</span>
 <span>  <span class="va">eresponse_05_col</span>,</span>
 <span>  <span class="va">esituation_11_col</span>,</span>
 <span>  <span class="va">esituation_12_col</span>,</span>
@@ -103,6 +107,28 @@ fields needed.</p></dd>
 <dt id="arg-erecord-col">erecord_01_col<a class="anchor" aria-label="anchor" href="#arg-erecord-col"></a></dt>
 <dd><p>The column representing the EMS record unique
 identifier.</p></dd>
+
+
+<dt id="arg-incident-date-col">incident_date_col<a class="anchor" aria-label="anchor" href="#arg-incident-date-col"></a></dt>
+<dd><p>Column that contains the incident date. This
+defaults to <code>NULL</code> as it is optional in case not available due to PII
+restrictions.</p></dd>
+
+
+<dt id="arg-patient-dob-col">patient_DOB_col<a class="anchor" aria-label="anchor" href="#arg-patient-dob-col"></a></dt>
+<dd><p>Column that contains the patient's date of birth. This
+defaults to <code>NULL</code> as it is optional in case not available due to PII
+restrictions.</p></dd>
+
+
+<dt id="arg-epatient-col">epatient_15_col<a class="anchor" aria-label="anchor" href="#arg-epatient-col"></a></dt>
+<dd><p>Column representing the patient's numeric age agnostic
+of unit.</p></dd>
+
+
+<dt id="arg-epatient-col">epatient_16_col<a class="anchor" aria-label="anchor" href="#arg-epatient-col"></a></dt>
+<dd><p>Column representing the patient's age unit ("Years",
+"Months", "Days", "Hours", or "Minutes").</p></dd>
 
 
 <dt id="arg-eresponse-col">eresponse_05_col<a class="anchor" aria-label="anchor" href="#arg-eresponse-col"></a></dt>
@@ -167,7 +193,7 @@ Wilson score interval when <code>method = "wilson"</code>. Defaults to <code>TRU
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data.frame summarizing results for two population groups (All,
+    <p>A data.frame summarizing results for three population groups (All,
 Adults and Peds) with the following columns:</p><ul><li><p><code>pop</code>: Population type (All, Adults, and Peds).</p></li>
 <li><p><code>numerator</code>: Count of incidents meeting the measure.</p></li>
 <li><p><code>denominator</code>: Total count of included incidents.</p></li>
@@ -208,6 +234,8 @@ of decimal places.</p></li>
 <span class="r-in"><span>    erecord_01_col <span class="op">=</span> <span class="va">erecord_01</span>,</span></span>
 <span class="r-in"><span>    incident_date_col <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
 <span class="r-in"><span>    patient_DOB_col <span class="op">=</span> <span class="cn">NULL</span>,</span></span>
+<span class="r-in"><span>    epatient_15_col <span class="op">=</span> <span class="va">epatient_15</span>,</span></span>
+<span class="r-in"><span>    epatient_16_col <span class="op">=</span> <span class="va">epatient_16</span>,</span></span>
 <span class="r-in"><span>    eresponse_05_col <span class="op">=</span> <span class="va">eresponse_05</span>,</span></span>
 <span class="r-in"><span>    esituation_11_col <span class="op">=</span> <span class="va">esituation_11</span>,</span></span>
 <span class="r-in"><span>    esituation_12_col <span class="op">=</span> <span class="va">esituation_12</span>,</span></span>
@@ -222,30 +250,34 @@ of decimal places.</p></li>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Gathering Records for Stroke-01</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 1 of 11 tasks] <span style="color: #00BB00;">●●●●</span><span style="color: #FFFFFF;">──────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 2 of 11 tasks] <span style="color: #00BB00;">●●●●●●</span><span style="color: #FFFFFF;">────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 3 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●</span><span style="color: #FFFFFF;">─────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 4 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●</span><span style="color: #FFFFFF;">──────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 5 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">───</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 6 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 7 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 8 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 9 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 10 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 11 of 11 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 1 of 13 tasks] <span style="color: #00BB00;">●●●</span><span style="color: #FFFFFF;">───────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 2 of 13 tasks] <span style="color: #00BB00;">●●●●●●</span><span style="color: #FFFFFF;">────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 3 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●</span><span style="color: #FFFFFF;">──────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 4 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●</span><span style="color: #FFFFFF;">────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 5 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 6 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">───</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 7 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 8 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 9 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 10 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 11 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 12 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `stroke_01_population()`  [Working on 13 of 13 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="font-weight: bold;">Calculating Stroke-01</span> ──</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Function completed in <span style="color: #00BB00;">0.20494 secs</span>.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Function completed in <span style="color: #00BB00;">0.15774 secs</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>In `prop.test()`: Chi-squared approximation may be incorrect for any n &lt; 10.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   measure   pop   numerator denominator  prop prop_label lower_ci upper_ci</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Stroke-01 All           5           5     1 100%          0.463        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   measure   pop    numerator denominator  prop prop_label lower_ci upper_ci</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Stroke-01 Adults         3           3     1 100%         0.310         1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Stroke-01 Peds           1           1     1 100%         0.054<span style="text-decoration: underline;">6</span>        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Stroke-01 All            4           4     1 100%         0.396         1</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

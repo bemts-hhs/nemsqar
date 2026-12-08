@@ -115,6 +115,13 @@ A list that contains the following:
 
 - a tibble with a summary of missingness for each column in each table
 
+## Details
+
+Adult and pediatric populations are determined using NEMSIS patient age
+fields. When both `incident_date_col` and `patient_DOB_col` are
+supplied, calculated age is used in conjunction with reported age
+variables to improve population classification.
+
 ## Author
 
 Nicolas Foss, Ed.D., MS
@@ -203,15 +210,16 @@ result <- respiratory_02_population(patient_scene_table = patient_table,
 
 # show the results of filtering at each step
 result$filter_process
-#> # A tibble: 8 × 2
-#>   filter                   count
-#>   <chr>                    <int>
-#> 1 Oxygen given as med          5
-#> 2 Oxygen therapy procedure     0
-#> 3 Pulse oximetry < 90          5
-#> 4 911 calls                    5
-#> 5 Adults denominator           2
-#> 6 Peds denominator             3
-#> 7 Initial population           5
-#> 8 Total dataset                5
+#> # A tibble: 9 × 2
+#>   filter                                                         count
+#>   <chr>                                                          <int>
+#> 1 Oxygen given as med                                                5
+#> 2 Oxygen therapy procedure                                           0
+#> 3 Oxygen administered via medication or oxygen therapy procedure     5
+#> 4 Pulse oximetry < 90                                                5
+#> 5 911 calls                                                          5
+#> 6 Adults denominator                                                 2
+#> 7 Peds denominator                                                   3
+#> 8 Initial population                                                 5
+#> 9 Total dataset                                                      5
 ```

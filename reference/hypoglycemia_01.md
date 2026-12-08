@@ -161,8 +161,8 @@ hypoglycemia_01(
 
 ## Value
 
-A data.frame summarizing results for two population groups (All, Adults
-and Peds) with the following columns:
+A data.frame summarizing results for three population groups (All,
+Adults and Peds) with the following columns:
 
 - `pop`: Population type (All, Adults, and Peds).
 
@@ -253,7 +253,7 @@ hypoglycemia_01(
 #> ── Calculating Hypoglycemia-01 ──
 #> 
 #> 
-#> ✔ Function completed in 0.29843 secs.
+#> ✔ Function completed in 0.21918 secs.
 #> 
 #> Warning: In `prop.test()`: Chi-squared approximation may be incorrect for any n < 10.
 #> # A tibble: 3 × 8

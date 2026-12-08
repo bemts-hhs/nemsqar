@@ -368,11 +368,11 @@ asthma_01_all <- asthma_01(
 # print the results
 asthma_01_all
 #> # A tibble: 3 × 8
-#>   measure   pop    numerator denominator  prop prop_label lower_ci upper_ci
-#>   <chr>     <chr>      <int>       <int> <dbl> <chr>         <dbl>    <dbl>
-#> 1 Asthma-01 Adults         0           4 0     0%           0         0.602
-#> 2 Asthma-01 Peds           3          25 0.12  12%          0.0255    0.312
-#> 3 Asthma-01 All            3          29 0.103 10.34%       0.0219    0.274
+#>   measure   pop    numerator denominator   prop prop_label lower_ci upper_ci
+#>   <chr>     <chr>      <int>       <int>  <dbl> <chr>         <dbl>    <dbl>
+#> 1 Asthma-01 Adults         0           4 0      0%          0          0.602
+#> 2 Asthma-01 Peds           1          11 0.0909 9.09%       0.00230    0.413
+#> 3 Asthma-01 All            3          29 0.103  10.34%      0.0219     0.274
 ```
 
 The output reflects the measure population, denominator, numerator, and
@@ -420,19 +420,16 @@ asthma_01_age <- asthma_01(
 
 # print the results
 asthma_01_age
-#> # A tibble: 10 × 9
-#>    Patient_Age_Units_ePa…¹ measure pop   numerator denominator   prop prop_label
-#>    <chr>                   <chr>   <chr>     <int>       <int>  <dbl> <chr>     
-#>  1 Years                   Asthma… Adul…         0           4 0      0%        
-#>  2 Months                  Asthma… Peds          1          12 0.0833 8.33%     
-#>  3 Minutes                 Asthma… Peds          2           9 0.222  22.22%    
-#>  4 Hours                   Asthma… Peds          0           2 0      0%        
-#>  5 Days                    Asthma… Peds          0           2 0      0%        
-#>  6 Months                  Asthma… All           1          12 0.0833 8.33%     
-#>  7 Minutes                 Asthma… All           2           9 0.222  22.22%    
-#>  8 Hours                   Asthma… All           0           2 0      0%        
-#>  9 Years                   Asthma… All           0           4 0      0%        
-#> 10 Days                    Asthma… All           0           2 0      0%        
+#> # A tibble: 7 × 9
+#>   Patient_Age_Units_ePat…¹ measure pop   numerator denominator   prop prop_label
+#>   <chr>                    <chr>   <chr>     <int>       <int>  <dbl> <chr>     
+#> 1 Years                    Asthma… Adul…         0           4 0      0%        
+#> 2 Months                   Asthma… Peds          1          11 0.0909 9.09%     
+#> 3 Months                   Asthma… All           1          12 0.0833 8.33%     
+#> 4 Minutes                  Asthma… All           2           9 0.222  22.22%    
+#> 5 Hours                    Asthma… All           0           2 0      0%        
+#> 6 Years                    Asthma… All           0           4 0      0%        
+#> 7 Days                     Asthma… All           0           2 0      0%        
 #> # ℹ abbreviated name: ¹​Patient_Age_Units_ePatient_16
 #> # ℹ 2 more variables: lower_ci <dbl>, upper_ci <dbl>
 ```
@@ -543,7 +540,7 @@ populations_asthma_01$filter_process
 #> 2 Asthma cases         109
 #> 3 Beta agonist cases  1482
 #> 4 Adults denominator     4
-#> 5 Peds denominator      25
+#> 5 Peds denominator      11
 #> 6 Initial population    29
 #> 7 Total dataset      10000
 ```

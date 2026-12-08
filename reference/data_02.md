@@ -296,7 +296,7 @@ data_02(
 #> ── Calculating Data-02 ──
 #> 
 #> 
-#> ✔ Function completed in 0.14337 secs.
+#> ✔ Function completed in 0.17665 secs.
 #> 
 #> $distribution
 #> $distribution$overall
