@@ -147,8 +147,8 @@ trauma_08(
 
 ## Value
 
-A data.frame summarizing results for two population groups (All, Adults
-and Peds) with the following columns:
+A data.frame summarizing results for three population groups (All,
+Adults and Peds) with the following columns:
 
 - `pop`: Population type (All, Adults, and Peds).
 
@@ -226,12 +226,13 @@ Nicolas Foss, Ed.D., MS
 #> ── Calculating Trauma-08 ──
 #> 
 #> 
-#> ✔ Function completed in 0.18133 secs.
+#> ✔ Function completed in 0.11181 secs.
 #> 
 #> Warning: In `prop.test()`: Chi-squared approximation may be incorrect for any n < 10.
-#> # A tibble: 2 × 8
+#> # A tibble: 3 × 8
 #>   measure   pop    numerator denominator  prop prop_label lower_ci upper_ci
 #>   <chr>     <chr>      <int>       <int> <dbl> <chr>         <dbl>    <dbl>
 #> 1 Trauma-08 Adults         3           3     1 100%          0.310        1
 #> 2 Trauma-08 Peds           2           2     1 100%          0.198        1
+#> 3 Trauma-08 All            5           5     1 100%          0.463        1
 ```

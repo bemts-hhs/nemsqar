@@ -136,8 +136,8 @@ respiratory_02(
 
 ## Value
 
-A data.frame summarizing results for two population groups (All, Adults
-and Peds) with the following columns:
+A data.frame summarizing results for three population groups (All,
+Adults and Peds) with the following columns:
 
 - `pop`: Population type (All, Adults, and Peds).
 
@@ -212,7 +212,7 @@ Nicolas Foss, Ed.D., MS
 #> ── Calculating Respiratory-02 ──
 #> 
 #> 
-#> ✔ Function completed in 0.20901 secs.
+#> ✔ Function completed in 0.11822 secs.
 #> 
 #> Warning: In `prop.test()`: Chi-squared approximation may be incorrect for any n < 10.
 #> # A tibble: 3 × 8

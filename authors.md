@@ -16,13 +16,13 @@ Source:
 [`DESCRIPTION`](https://github.com/bemts-hhs/nemsqar/blob/main/DESCRIPTION)
 
 Foss N, Kordik S (2026). *nemsqar: National Emergency Medical Service
-Quality Alliance Measure Calculations*. R package version 1.2.1.9000,
+Quality Alliance Measure Calculations*. R package version 1.3.0,
 <https://github.com/bemts-hhs/nemsqar>.
 
     @Manual{,
       title = {nemsqar: National Emergency Medical Service Quality Alliance Measure Calculations},
       author = {Nicolas Foss and Samuel Kordik},
       year = {2026},
-      note = {R package version 1.2.1.9000},
+      note = {R package version 1.3.0},
       url = {https://github.com/bemts-hhs/nemsqar},
     }
