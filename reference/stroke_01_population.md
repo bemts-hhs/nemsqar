@@ -17,10 +17,6 @@ stroke_01_population(
   situation_table = NULL,
   vitals_table = NULL,
   erecord_01_col,
-  incident_date_col = NULL,
-  patient_DOB_col = NULL,
-  epatient_15_col,
-  epatient_16_col,
   eresponse_05_col,
   esituation_11_col,
   esituation_12_col,
@@ -60,26 +56,6 @@ stroke_01_population(
 - erecord_01_col:
 
   The column representing the EMS record unique identifier.
-
-- incident_date_col:
-
-  Column that contains the incident date. This defaults to `NULL` as it
-  is optional in case not available due to PII restrictions.
-
-- patient_DOB_col:
-
-  Column that contains the patient's date of birth. This defaults to
-  `NULL` as it is optional in case not available due to PII
-  restrictions.
-
-- epatient_15_col:
-
-  Column representing the patient's numeric age agnostic of unit.
-
-- epatient_16_col:
-
-  Column representing the patient's age unit ("Years", "Months", "Days",
-  "Hours", or "Minutes").
 
 - eresponse_05_col:
 
@@ -125,13 +101,6 @@ A list that contains the following:
 - a tibble for the total dataset with computations
 
 - a tibble with a summary of missingness for each column in each table
-
-## Details
-
-Adult and pediatric populations are determined using NEMSIS patient age
-fields. When both `incident_date_col` and `patient_DOB_col` are
-supplied, calculated age is used in conjunction with reported age
-variables to improve population classification.
 
 ## Author
 
@@ -192,10 +161,6 @@ Nicolas Foss, Ed.D., MS
                               situation_table = situation_table,
                               vitals_table = vitals_table,
                               erecord_01_col = erecord_01,
-                              incident_date_col = incident_date,
-                              patient_DOB_col = patient_dob,
-                              epatient_15_col = epatient_15,
-                              epatient_16_col = epatient_16,
                               eresponse_05_col = eresponse_05,
                               esituation_11_col = esituation_11,
                               esituation_12_col = esituation_12,
@@ -204,33 +169,29 @@ Nicolas Foss, Ed.D., MS
                               evitals_26_col = evitals_26,
                               evitals_30_col = evitals_30
                               )
-#> Running `stroke_01_population()`  [Working on 1 of 13 tasks] ●●●───────────────…
-#> Running `stroke_01_population()`  [Working on 2 of 13 tasks] ●●●●●●────────────…
-#> Running `stroke_01_population()`  [Working on 3 of 13 tasks] ●●●●●●●●──────────…
-#> Running `stroke_01_population()`  [Working on 4 of 13 tasks] ●●●●●●●●●●────────…
-#> Running `stroke_01_population()`  [Working on 5 of 13 tasks] ●●●●●●●●●●●●●─────…
-#> Running `stroke_01_population()`  [Working on 6 of 13 tasks] ●●●●●●●●●●●●●●●───…
-#> Running `stroke_01_population()`  [Working on 7 of 13 tasks] ●●●●●●●●●●●●●●●●●─…
-#> Running `stroke_01_population()`  [Working on 8 of 13 tasks] ●●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 9 of 13 tasks] ●●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 10 of 13 tasks] ●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 11 of 13 tasks] ●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 12 of 13 tasks] ●●●●●●●●●●●●●●●●●…
-#> Running `stroke_01_population()`  [Working on 13 of 13 tasks] ●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 1 of 11 tasks] ●●●●──────────────…
+#> Running `stroke_01_population()`  [Working on 2 of 11 tasks] ●●●●●●────────────…
+#> Running `stroke_01_population()`  [Working on 3 of 11 tasks] ●●●●●●●●●─────────…
+#> Running `stroke_01_population()`  [Working on 4 of 11 tasks] ●●●●●●●●●●●●──────…
+#> Running `stroke_01_population()`  [Working on 5 of 11 tasks] ●●●●●●●●●●●●●●●───…
+#> Running `stroke_01_population()`  [Working on 6 of 11 tasks] ●●●●●●●●●●●●●●●●●─…
+#> Running `stroke_01_population()`  [Working on 7 of 11 tasks] ●●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 8 of 11 tasks] ●●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 9 of 11 tasks] ●●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 10 of 11 tasks] ●●●●●●●●●●●●●●●●●…
+#> Running `stroke_01_population()`  [Working on 11 of 11 tasks] ●●●●●●●●●●●●●●●●●…
 #> 
 
 # show the results of filtering at each step
 result$filter_process
-#> # A tibble: 9 × 2
+#> # A tibble: 7 × 2
 #>   filter                              count
 #>   <chr>                               <int>
 #> 1 911 calls                               5
 #> 2 Stroke cases                            5
-#> 3 GCS <= 9                                0
+#> 3 GCUS <= 9                               0
 #> 4 AVPU = Unresponsive                     1
 #> 5 Non-Null Stroke Scale Score or Type     5
-#> 6 Adults denominator                      2
-#> 7 Peds denominator                        2
-#> 8 Initial population                      4
-#> 9 Total dataset                           5
+#> 6 Initial population                      5
+#> 7 Total dataset                           5
 ```

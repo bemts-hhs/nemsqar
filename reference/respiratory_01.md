@@ -136,8 +136,8 @@ respiratory_01(
 
 ## Value
 
-A data.frame summarizing results for three population groups (All,
-Adults and Peds) with the following columns:
+A data.frame summarizing results for two population groups (All, Adults
+and Peds) with the following columns:
 
 - `pop`: Population type (All, Adults, and Peds).
 
@@ -214,7 +214,7 @@ respiratory_01(
 #> ── Calculating Respiratory-01 ──
 #> 
 #> 
-#> ✔ Function completed in 0.12899 secs.
+#> ✔ Function completed in 0.22187 secs.
 #> 
 #> Warning: In `prop.test()`: Chi-squared approximation may be incorrect for any n < 10.
 #> # A tibble: 3 × 8

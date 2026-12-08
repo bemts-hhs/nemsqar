@@ -9,7 +9,7 @@ calculate the Trauma-14 NEMSQA measure."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">nemsqar</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,7 +31,7 @@ calculate the Trauma-14 NEMSQA measure."><meta property="og:image" content="http
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Trauma-14 Population</h1>
-      <small class="dont-index">Source: <a href="https://github.com/bemts-hhs/nemsqar/blob/main/R/trauma_14_population.R" class="external-link"><code>R/trauma_14_population.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/bemts-hhs/nemsqar/blob/v1.2.1.9000/R/trauma_14_population.R" class="external-link"><code>R/trauma_14_population.R</code></a></small>
       <div class="d-none name"><code>trauma_14_population.Rd</code></div>
     </div>
 
@@ -270,13 +270,6 @@ fell, measured from the lowest point of the patient to the ground.</p></dd>
 <li><p>a tibble with a summary of missingness for each column in each table</p></li>
 </ul></div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Adult and pediatric populations are determined using NEMSIS patient age
-fields. When both <code>incident_date_col</code> and <code>patient_DOB_col</code> are supplied,
-calculated age is used in conjunction with reported age variables to improve
-population classification.</p>
-    </div>
-    <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p>Nicolas Foss, Ed.D., MS</p>
     </div>
@@ -392,40 +385,39 @@ population classification.</p>
 <span class="r-in"><span>                      einjury_04_col <span class="op">=</span> <span class="va">einjury_04</span>,</span></span>
 <span class="r-in"><span>                      einjury_09_col <span class="op">=</span> <span class="va">einjury_09</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 1 of 34 tasks] <span style="color: #00BB00;">●●</span><span style="color: #FFFFFF;">────────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 2 of 34 tasks] <span style="color: #00BB00;">●●●</span><span style="color: #FFFFFF;">───────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 3 of 34 tasks] <span style="color: #00BB00;">●●●●</span><span style="color: #FFFFFF;">──────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 4 of 34 tasks] <span style="color: #00BB00;">●●●●●</span><span style="color: #FFFFFF;">─────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 5 of 34 tasks] <span style="color: #00BB00;">●●●●●</span><span style="color: #FFFFFF;">─────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 6 of 34 tasks] <span style="color: #00BB00;">●●●●●●</span><span style="color: #FFFFFF;">────────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 7 of 34 tasks] <span style="color: #00BB00;">●●●●●●●</span><span style="color: #FFFFFF;">───────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 8 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●</span><span style="color: #FFFFFF;">──────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 9 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●</span><span style="color: #FFFFFF;">─────────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 10 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●</span><span style="color: #FFFFFF;">───────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 11 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●</span><span style="color: #FFFFFF;">──────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 12 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 13 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 14 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">────</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 15 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">───</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 16 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">──</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 17 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 18 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 19 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 20 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 21 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 22 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 23 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 24 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 25 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 26 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 27 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 28 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 29 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 30 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 31 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 32 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 33 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 34 of 34 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 1 of 33 tasks] <span style="color: #00BB00;">●●</span><span style="color: #FFFFFF;">────────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 2 of 33 tasks] <span style="color: #00BB00;">●●●</span><span style="color: #FFFFFF;">───────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 3 of 33 tasks] <span style="color: #00BB00;">●●●●</span><span style="color: #FFFFFF;">──────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 4 of 33 tasks] <span style="color: #00BB00;">●●●●●</span><span style="color: #FFFFFF;">─────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 5 of 33 tasks] <span style="color: #00BB00;">●●●●●●</span><span style="color: #FFFFFF;">────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 6 of 33 tasks] <span style="color: #00BB00;">●●●●●●</span><span style="color: #FFFFFF;">────────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 7 of 33 tasks] <span style="color: #00BB00;">●●●●●●●</span><span style="color: #FFFFFF;">───────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 8 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●</span><span style="color: #FFFFFF;">──────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 9 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●</span><span style="color: #FFFFFF;">─────────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 10 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●</span><span style="color: #FFFFFF;">───────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 11 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●</span><span style="color: #FFFFFF;">──────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 12 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 13 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">────</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 14 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">───</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 15 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">──</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 16 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 17 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●</span><span style="color: #FFFFFF;">─</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 18 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 19 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 20 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 21 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 22 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 23 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 24 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 25 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 26 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 27 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 28 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 29 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 30 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 31 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 32 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Running `trauma_14_population()`  [Working on 33 of 33 tasks] <span style="color: #00BB00;">●●●●●●●●●●●●●●●●●</span>…</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># show the results of filtering at each step</span></span></span>

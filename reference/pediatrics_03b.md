@@ -138,7 +138,7 @@ pediatrics_03b(
 
 ## Value
 
-A data.frame summarizing results for one population group (Peds) with
+A data.frame summarizing results for two population groups (Peds) with
 the following columns:
 
 - `pop`: Population type (Peds).
@@ -218,7 +218,7 @@ pediatrics_03b(
 #> ── Calculating Pediatrics-03b ──
 #> 
 #> 
-#> ✔ Function completed in 0.10925 secs.
+#> ✔ Function completed in 0.1779 secs.
 #> 
 #> Warning: In `prop.test()`: Chi-squared approximation may be incorrect for any n < 10.
 #> # A tibble: 1 × 8

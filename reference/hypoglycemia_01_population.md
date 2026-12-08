@@ -146,13 +146,6 @@ A list that contains the following:
 
 - a tibble with a summary of missingness for each column in each table
 
-## Details
-
-Adult and pediatric populations are determined using NEMSIS patient age
-fields. When both `incident_date_col` and `patient_DOB_col` are
-supplied, calculated age is used in conjunction with reported age
-variables to improve population classification.
-
 ## Author
 
 Nicolas Foss, Ed.D., MS
@@ -260,15 +253,14 @@ result <- hypoglycemia_01_population(patient_scene_table = patient_table,
 
 # show the results of filtering at each step
 result$filter_process
-#> # A tibble: 8 × 2
+#> # A tibble: 7 × 2
 #>   filter                                                              count
 #>   <chr>                                                               <int>
 #> 1 Diabetes/Hypoglycemia and Verbal, Painful, Unresponsive or GCS < 15     4
 #> 2 Altered mental status and low blood glucose                             0
-#> 3 Corrective treatment for hypoglycemia                                   5
-#> 4 911 calls                                                               5
-#> 5 Adults denominator                                                      1
-#> 6 Peds denominator                                                        3
-#> 7 Initial population                                                      4
-#> 8 Total dataset                                                           5
+#> 3 911 calls                                                               5
+#> 4 Adults denominator                                                      1
+#> 5 Peds denominator                                                        3
+#> 6 Initial population                                                      4
+#> 7 Total dataset                                                           5
 ```
